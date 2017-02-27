@@ -1,9 +1,9 @@
 # Sample scripts
-This MA has had more than 2.500 downloads throughout the years of it's existence. We have managed to collect a few sample scripts and you can find them in [the release section](release).
+This MA has had more than 2.500 downloads throughout the years of it's existence. We have managed to collect a few sample scripts and you can find them in [the release section](https://github.com/sorengranfeldt/psma/releases).
 
-The author did a presentation on the FIM Team User Group meeting back in July 2013 - [url:watch it on YouTube|https://www.youtube.com/watch?v=28jKaLbnTa8].
+The author did a presentation on the FIM Team User Group meeting back in July 2013 - [watch it on YouTube](https://www.youtube.com/watch?v=28jKaLbnTa8).
 
-!! Other references
+## Other references
 Below you'll find other references where this MA is mentioned and used -
 * Almero Steyn - [url:Using PowerShell to connect to SAP|http://www.puttyq.com/new-webserviceproxy-could-not-load-file-or-assembly/#]
 * Darren J. Robinson - [url:A Twitter Management Agent for Microsoft Identity Manager|https://blog.kloud.com.au/2016/08/05/a-twitter-management-agent-for-microsoft-identity-manager/]
