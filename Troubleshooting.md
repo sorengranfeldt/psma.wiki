@@ -1,4 +1,3 @@
-# Troubleshooting the PowerShell Management Agent
 I want to stress that this is a free product and therefore no free support is provided. For general questions, please post in the FIM 2010 forums where good people (and me sometimes) are ready to help.
 
 You can buy this Management Agent and get support through purchase. Please contact me at soren@granfeldt.dk for price and details. If you discover problems or have some neat scripts for the MA, please send them to soren@granfeldt.dk or leave as comments and I'll make them available for public download. Please do not use this email for support as there is no free direct support.
