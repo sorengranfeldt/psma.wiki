@@ -1,4 +1,4 @@
-# Password Management script
+## Password Management script
 This script is called on password changes and sets received from Password Change Notification Service (PCNS). If you do not use this, you should specify path to an empty script (script must exist).
 
 The password change script is called once for each user that change or have their password reset. If the password change/set is unsuccessful, the script should throw an error, i.e. throw "Failed". This error will be logged in the event log.
