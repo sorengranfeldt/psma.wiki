@@ -37,12 +37,12 @@ END
 }
 ```
 
-!! Control attributes on import objects
-You can add three extra control attributes ({"[DN]"}, {"[ErrorName]"} and {"[ErrorDetail]"}) to the hashtable object being returned. This mean that you can now give informational feedback to the Synchronization Manager besides just the attribute values.
+## Control attributes on import objects
+You can add three extra control attributes ([DN], [ErrorName] and [ErrorDetail]) to the hashtable object being returned. This mean that you can now give informational feedback to the Synchronization Manager besides just the attribute values.
 
 A sample return hashtable with an import error might look like this -
 
-{code:powershell}
+```powershell
 $obj = @{}
 $obj.Add("Id", "1")
 $obj.Add("objectClass", "user")
@@ -52,13 +52,13 @@ $obj.Add("displayName", "Luke Skywalker")
 $obj.Add("[ErrorName]", "read-error")
 $obj.Add("[ErrorDetail]", "An permission error occurred during directory read")
 $obj
-{code:powershell}
+```
 
-If the import object doesn't have any errors, you can skip returning the {"[ErrorName]"} and {"[ErrorDetail]"} control attributes or you could return the value 'success' in the {"[ErrorName]"} control attribute.
+If the import object doesn't have any errors, you can skip returning the [ErrorName] and [ErrorDetail] control attributes or you could return the value 'success' in the [ErrorName] control attribute.
 
 You can simplify the construction of the return object (this return a success import object) -
 
-{code:powershell}
+```powershell
 $obj = @{}
 $obj.Id = "1"
 $obj.objectClass = "user"
@@ -66,15 +66,15 @@ $obj."[DN]" = "CN=Luke Skywalker,OU=Normal Users,DC=domain,DC=com"
 $obj.sAMAccountName = "LS"
 $obj.displayName = "Luke Skywalker"
 $obj
-{code:powershell}
+```
 
-Control attributes must be enclosed in brackets, i.e. {"[DN]"} and they cannot exist in the schema. The following control attributes are available in the import script -
+Control attributes must be enclosed in brackets, i.e. [DN] and they cannot exist in the schema. The following control attributes are available in the import script -
 
-* {"[DN]"} - value in this will be used as DN. This will appear in Connector Space searches and if you have reference attributes, you must also specify this value for reference objects/values. If you do not specify a DN, the MA will use the anchor as the DN. Even if you specify a DN, you must also return a value for the anchor attribute.
-* {"[ErrorName]"} - if specified on an import object, this is the message that  appear in the Synchronization Service Manager. It is recommended to keep this message short, i..e. 'read-error' or 'script-error'.
-* {"[ErrorDetail]"} - if specified, the text here can be found in the details of the error message dialog in the Synchronization Manager.
+* [DN] - value in this will be used as DN. This will appear in Connector Space searches and if you have reference attributes, you must also specify this value for reference objects/values. If you do not specify a DN, the MA will use the anchor as the DN. Even if you specify a DN, you must also return a value for the anchor attribute.
+* [ErrorName] - if specified on an import object, this is the message that  appear in the Synchronization Service Manager. It is recommended to keep this message short, i..e. 'read-error' or 'script-error'.
+* [ErrorDetail] - if specified, the text here can be found in the details of the error message dialog in the Synchronization Manager.
 
-!! Supporting delta import from your import script
+## Supporting delta import from your import script
 This MA supports delta imports. However, it's up to you as the author of the import script to write code to return either all objects (Full Import) or only changed objects (Delta Import). The expected import type is provided as a parameter ($OperationType) to the import script.
 
 In the import script, you have the option to set the value of the global variable '_RunStepCustomData_' (must be string type) when returning from the import script. The value of _RunStepCustomData_ will be passed back to the import script on next import run and is effectively used as a delta watermark.
@@ -85,16 +85,16 @@ You should set the value of this variable to the delta value of the last importe
 
 When setting the _RunStepCustomData_ value, it is very important to mark the variable as global; otherwise, FIM cannot pick up the value and your delta imports wont' work correctly, i.e.
 
-{code:powershell}
+```powershell
 $global:RunStepCustomData = <your delta value>
-{code:powershell}
+```
 
-*NOTE* - If you are only supporting Full Imports, you do not need to worry about the _RunStepCustomData_ value.
+> *NOTE* - If you are only supporting Full Imports, you do not need to worry about the _RunStepCustomData_ value.
 
-!! Delta deletes
+## Delta deletes
 If you want to support delta imports of deletes, you should add an extra key/value pair to the hash table (object) that you are returning as a 'delete'. The key name should be '_changeType_' and the value should be 'Delete' and the anchor value and object class should also be included in the hash table returned, i.e.
 
-{code:powershell}
+```powershell
 if ($OperationType -eq 'Delta')
 {
   ... <code to read objects from datasource> ....
@@ -111,11 +111,11 @@ if ($OperationType -eq 'Delta')
     ... <code to return normal object > ...
   }
 }
-{code:powershell}
+```
 
 If it's a delta delete, you don't have return any other properties than the anchor, the objectClass and the changeType. For Full Imports, do NOT return deleted objects and do NOT add the 'changeType' value as this is default set to 'Add' for non-deletes.
 
-!! Paged imports
+## Paged imports
 The MA supports paged imports as of version 5. If you specify on the MA, that the import script supports paged import then the import script will be called one or more times depending on the numbers of objects that it returns.
 
 The import script is passed a value in the $PageSize parameter which specifies the maximum number of objects that should be returned (you can return less if needed). The value passed in $PageSize is the pagesize value from the current Run Profile. If there are more objects to return, you should set the global variable $MoreToImport to true and save any needed paging information in the global variable $PageToken variable before returning. As long as the $MoreToImport variable is set to true, your import script will be called again.
@@ -124,4 +124,3 @@ The import script is passed a value in the $PageSize parameter which specifies t
 * $global:MoreToImport - is a boolean that should be set to _$True_ if there are more objects to be returned and it should be set to _$False_ if the import script has returned the last objects for the import run.
 
 If you choose to support paged imports, it is easier to stop an import run profile. 
-
