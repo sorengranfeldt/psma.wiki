@@ -2,7 +2,7 @@
 ## Build 5.5.3508 and later
 The PS MA uses extensive tracing throughout the code. You can get at this information by using DebugView. When configuring and creating/testing script, you can use a tool like [DebugView](http://technet.microsoft.com/en-us/sysinternals/bb896647) to catch tracing information from this MA.
 
-*TIP* - for a more readable trace log in DebugView, you should remove the tick mark at "_Force Carriage Returns_" under Options in DebugView.
+> *TIP* - for a more readable trace log in DebugView, you should remove the tick mark at "_Force Carriage Returns_" under Options in DebugView.
 
 Other errors and script errors that are not caught by the MA and the logging mechanics can be found in the Application Event Log.
 
