@@ -13,4 +13,6 @@ However, if you do want to purchase support, contact me for more information at 
 * [Password Management script](PasswordManagement)
 * [Troubleshooting the MA](Troubleshooting)
 * [Logging](Logging)
-* [Samples](Sample scripts)
+* [Samples](Samples)
+
+
