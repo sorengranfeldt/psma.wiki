@@ -1,14 +1,14 @@
 # WORK IN PROGRESS
 > This sample page is currently being written
-This page shows you sample script for managing the lifecycle of home directories for user in your Active Directory.
+This page shows you sample script for managing the lifecycle of home directories for users in your Active Directory.
 
 The idea is to use the PSMA for reading user from Active Directory (AD) and joining these to existing users in the Metaverse. Therefore, no provisioning is done to this MA, but instead you provision users through the normal built-in AD MA and after users have been created in AD, the next import read users from AD to this HomeDir MA they will join and and export flow will queue and export that handles creation of theier home directory (or moving/deleting). 
 
 ## Import users
 The import script reads all user candidates from Active Directory using the Get-ADUser Powershell CMDlet. It supports delta imports using the usnChanged attribute. The overall steps for this script is -
 
-1. Uses the Get-ADRootDSE CMDlet to find the domain and a domain controller. It keeps a record of the highestCommittedUSN for each Domain Controller (until each DC in the domain has been used, you will effectively get a Full Import for a DC the first time it is used for import; if you want to avoid this, you could prepopulate the files with highestCommittedUSN or use a specific DC for all imports)
-2. Uses the Get-ADUser CMDlet to read all changed users since last read
+1. Uses the Get-ADRootDSE CMDlet to find the domain and a Domain Controller (DC). It keeps a record of the highestCommittedUSN for each DC (until each DC in the domain has been used, you will effectively get a Full Import for a DC the first time, it is used for import; if you want to avoid this, you could prepopulate the files with highestCommittedUSN or use a specific DC for all imports)
+2. Uses the Get-ADUser CMDlet to read all changed users since last read / import
 3. It returns all found users to the pipeline and the PSMA for importing to the Connector Space (CS) / FIM
 4. Lastly, it saves the highest USN for the used DC for next run
  
