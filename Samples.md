@@ -5,6 +5,7 @@ The author did a presentation on the FIM Team User Group meeting back in July 20
 ## Other references
 Below you'll find other references where this MA is mentioned and used -
 * Almero Steyn - [Using PowerShell to connect to SAP](http://www.puttyq.com/new-webserviceproxy-could-not-load-file-or-assembly/#)
+* Darren J. Robinson - [A PowerShell FIM/MIM Management Agent for AzureAD Groups using Differential Sync and Paged Imports](https://blog.darrenjrobinson.com/how-to-create-a-powershell-fimmim-management-agent-for-azuread-groups-using-differential-sync-and-paged-imports/)
 * Darren J. Robinson - [A Twitter Management Agent for Microsoft Identity Manager](https://blog.kloud.com.au/2016/08/05/a-twitter-management-agent-for-microsoft-identity-manager/)
 * Darren J. Robinson - [Dynamic Active Directory User Provisioning placement (OU)](http://blog.kloud.com.au/2016/02/03/dynamic-active-directory-user-provisioning-placement-ou-using-the-granfeldt-powershell-management-agent/)
 * Darren J. Robinson - [Managing AD Terminal Services Configuration with FIM / MIM](http://blog.kloud.com.au/2016/02/02/managing-ad-terminal-services-configuration-with-fim-mim-using-the-granfeldt-powershell-management-agent/)
