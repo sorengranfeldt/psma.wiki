@@ -1,4 +1,3 @@
-# Import script
 The role of the import script is to return objects from the data source to the PowerShell MA / FIM.
 
 This import script is run once for each Run Profile that includes an import step. The script MUST send a hash table matching the schema of the MA with all objects to the pipeline. The objects passed from this script will be handed over to FIM.
