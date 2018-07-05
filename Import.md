@@ -11,6 +11,7 @@ The import script takes five parameters -
 * $OperationType - the value of this parameter is either 'Full' or 'Delta' and depends on the type of import specified in the Run Profile.
 * $UsePagedImport - a boolean indicating whether or not this is a paged import (supported from version 5)
 * $PageSize - an integer value specifying how many objects to return if it is a paged import (supported from version 5)
+* $Schema - COMING IN NEXT VERSION
 
 The recommended template for the import script is -
 
@@ -22,7 +23,8 @@ PARAM
   $Credentials,
   $OperationType,
   $UsePagedImport,
-  $PageSize
+  $PageSize,
+  $Schema
 )
 
 BEGIN
@@ -44,7 +46,7 @@ A sample return hashtable with an import error might look like this -
 ```powershell
 $obj = @{}
 $obj.Add("Id", "1")
-$obj.Add("objectClass", "user")
+$obj.Add("[ObjectClass]", "user")
 $obj.Add("[DN]", "CN=Luke Skywalker,OU=Normal Users,DC=domain,DC=com")
 $obj.Add("sAMAccountName", "LS")
 $obj.Add("displayName", "Luke Skywalker")
@@ -60,7 +62,7 @@ You can simplify the construction of the return object (this return a success im
 ```powershell
 $obj = @{}
 $obj.Id = "1"
-$obj.objectClass = "user"
+$obj."[ObjectClass]" = "user"
 $obj."[DN]" = "CN=Luke Skywalker,OU=Normal Users,DC=domain,DC=com"
 $obj.sAMAccountName = "LS"
 $obj.displayName = "Luke Skywalker"
@@ -91,7 +93,7 @@ $global:RunStepCustomData = <your delta value>
 > *NOTE* - If you are only supporting Full Imports, you do not need to worry about the _RunStepCustomData_ value.
 
 ## Delta deletes
-If you want to support delta imports of deletes, you should add an extra key/value pair to the hash table (object) that you are returning as a 'delete'. The key name should be '_changeType_' and the value should be 'Delete' and the anchor value and object class should also be included in the hash table returned, i.e.
+If you want to support delta imports of deletes, you should add an extra key/value pair to the hash table (object) that you are returning as a 'delete'. The key name should be '_[ChangeType]_' and the value should be 'Delete' and the anchor value and object class should also be included in the hash table returned, i.e.
 
 ```powershell
 if ($OperationType -eq 'Delta')
@@ -101,8 +103,8 @@ if ($OperationType -eq 'Delta')
   if ($MyObject.IsDeleted)
   {
     $Obj.Add('Id', $MyObject.AnchorValue)
-    $Obj.Add('objectClass', 'user')
-    $Obj.Add('changeType', 'Delete')
+    $Obj.Add('[ObjectClass]', 'user')
+    $Obj.Add('[ChangeType]', 'Delete')
     $Obj 
   }
   else
@@ -112,7 +114,7 @@ if ($OperationType -eq 'Delta')
 }
 ```
 
-If it's a delta delete, you don't have return any other properties than the anchor, the objectClass and the changeType. For Full Imports, do NOT return deleted objects and do NOT add the 'changeType' value as this is default set to 'Add' for non-deletes.
+If it's a delta delete, you don't have return any other properties than the anchor, the [ObjectClass] and the [ChangeType]. For Full Imports, do NOT return deleted objects and do NOT add the '[ChangeType]' value as this is default set to 'Add' for non-deletes.
 
 ## Paged imports
 The MA supports paged imports as of version 5. If you specify on the MA, that the import script supports paged import then the import script will be called one or more times depending on the numbers of objects that it returns.
