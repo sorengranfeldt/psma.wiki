@@ -44,6 +44,14 @@ new-object -typename psobject -prop @{
  "userdescription|string" = ""
 }
 ```
+## Using the schema (the $Schema parameter)
+The Import, Export scripts will be passed a parameter $Schema that has a PSCustomObject describing the schema. You can use this object in your scripts to make your scripts more generic. The schema object is made up of PSCustomObject nested and will have this structure (depending on your schema) -
+
+* One or more NoteProperty with Name like the objectclass, i.e. person
+And under each of the above objectclass property is a PSCustomObject with these NoteProperties
+* ObjectType - a string with the name of the object type
+* PossibleDNComponentsForProvisioning - a list of elements for building DN's
+* Anchors - 
 
 ## Refreshing the schema
 If the schema needs modifications later, you can alter the schema script and perform a ‘Refresh Schema’ on the defined MA.
