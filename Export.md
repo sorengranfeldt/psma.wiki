@@ -30,7 +30,7 @@ The export script is given the following parameters -
 * $Credentials - the username and password above as a PSCredential object
 * $ExportType - this will be either 'Full' or 'Delta' depending on the configured Export Run Profile (this parameter is supported from build 5.5.3501 and later)
 All objects are passed in the pipeline as complete objects with their values populates / shaped like the Sync Service expects to read them back.
-* $Schema - COMING IN NEXT VERSION
+* [$Schema](Schema) - a PSCustomObject specifying the schema for the MA
 
 All objects are sent in the pipeline as 'object replacements'. This means that you're getting the exported objects exactly as FIM expects to read it back. Therefore, you'll only get attributes that have values. If an attribute is not present on the object (in the ChangedAttributenames list), you must clear it (set it to null) and/or not return it in import. For more information, you can refer to sample scripts and comments within these.
 
