@@ -47,14 +47,14 @@ new-object -typename psobject -prop @{
 ## Using the schema (the $Schema parameter)
 The Import and Export scripts gets passed a parameter named $Schema that has a PSCustomObject describing the schema. You can use this object in your scripts to make them more generic. The schema object is made up of nested PSCustomObjects and will have this structure (depending on your schema) -
 
-* The root object will have one or more NoteProperties with name like the available objectclasses, i.e. person
+* The root object will have one or more NoteProperties with name like the available objectclasses/types, i.e. person
 
 And under each of the above objectclass property is a PSCustomObject with these NoteProperties -
 
 * ObjectType - a string with the name of the object type
 * PossibleDNComponentsForProvisioning - a list of elements for building DN's
-* Anchors - a NoteProperty of type AttributeType for each attribute available for that particular objectclass
-* Attributes - a NoteProperty of type AttributeType for each attribute available for that particular objectclass
+* Anchors - a PSCustomObject with a NoteProperty for each anchors available for that particular objectclass
+* Attributes - a PSCustomObject with a NoteProperty for each attribute available for that particular objectclass
 
 Each anchor and attribute NoteProperty is of type SchemaAttribute (from FIM/MIM) and has the following information -
 
@@ -63,9 +63,9 @@ Each anchor and attribute NoteProperty is of type SchemaAttribute (from FIM/MIM)
 * _IsAnchor_ - a boolean telling if it is an anchor
 * _DataType_ - an AttributeType object telling the type of attribute, i.e. String (use .ToString() in PowerShell to get value)
 * _AllowedAttributeOperation_ - a string telling the allowed operations. This is not used or supported by the PSMA currently.
-* _HiddenByDefault_ - a boolean telling if the attribute should be hidden in the GUI. This is not used or supported for ECMA MA currently.
+* _HiddenByDefault_ - a boolean telling if the attribute should be hidden in the GUI. This is not used or supported for ECMA2 MA currently.
 
-Below is a sample output of a $Schema object with a person objectclass -
+Below is a sample output of a $Schema object with a person objectclass/type -
 ```xml
 <?xml version="1.0"?>
 <Object Type="System.Management.Automation.PSCustomObject">
