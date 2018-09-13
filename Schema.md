@@ -45,13 +45,80 @@ new-object -typename psobject -prop @{
 }
 ```
 ## Using the schema (the $Schema parameter)
-The Import, Export scripts will be passed a parameter $Schema that has a PSCustomObject describing the schema. You can use this object in your scripts to make your scripts more generic. The schema object is made up of PSCustomObject nested and will have this structure (depending on your schema) -
+The Import and Export scripts gets passed a parameter named $Schema that has a PSCustomObject describing the schema. You can use this object in your scripts to make them more generic. The schema object is made up of nested PSCustomObjects and will have this structure (depending on your schema) -
 
-* One or more NoteProperty with Name like the objectclass, i.e. person
-And under each of the above objectclass property is a PSCustomObject with these NoteProperties
+* The root object will have one or more NoteProperties with name like the available objectclasses, i.e. person
+
+And under each of the above objectclass property is a PSCustomObject with these NoteProperties -
+
 * ObjectType - a string with the name of the object type
 * PossibleDNComponentsForProvisioning - a list of elements for building DN's
-* Anchors - 
+* Anchors - a NoteProperty of type AttributeType for each attribute available for that particular objectclass
+* Attributes - a NoteProperty of type AttributeType for each attribute available for that particular objectclass
+
+Each anchor and attribute NoteProperty is of type SchemaAttribute (from FIM/MIM) and has the following information -
+
+* _Name_ - The name of the attribute
+* _IsMultiValued_ - a boolean telling if it is multivalued
+* _IsAnchor_ - a boolean telling if it is an anchor
+* _DataType_ - an AttributeType object telling the type of attribute, i.e. String (use .ToString() in PowerShell to get value)
+* _AllowedAttributeOperation_ - a string telling the allowed operations. This is not used or supported by the PSMA currently.
+* _HiddenByDefault_ - a boolean telling if the attribute should be hidden in the GUI. This is not used or supported for ECMA MA currently.
+
+Below is a sample output of a $Schema object with a person objectclass -
+```xml
+<?xml version="1.0"?>
+<Object Type="System.Management.Automation.PSCustomObject">
+  <Property Name="person" Type="System.Management.Automation.PSCustomObject">
+    <Property Name="ObjectType" Type="System.String">person</Property>
+    <Property Name="PossibleDNComponentsForProvisioning" Type="System.Collections.Generic.List`1[System.String]" />
+    <Property Name="Anchors" Type="System.Management.Automation.PSCustomObject">
+      <Property Name="UserName" Type="Microsoft.MetadirectoryServices.SchemaAttribute">
+        <Property Name="Name" Type="System.String">UserName</Property>
+        <Property Name="IsMultiValued" Type="System.Boolean">False</Property>
+        <Property Name="IsAnchor" Type="System.Boolean">True</Property>
+        <Property Name="DataType" Type="Microsoft.MetadirectoryServices.AttributeType">String</Property>
+        <Property Name="AllowedAttributeOperation" Type="Microsoft.MetadirectoryServices.AttributeOperation">ImportExport</Property>
+        <Property Name="HiddenByDefault" Type="System.Boolean">False</Property>
+      </Property>
+    </Property>
+    <Property Name="Attributes" Type="System.Management.Automation.PSCustomObject">
+      <Property Name="FirstName" Type="Microsoft.MetadirectoryServices.SchemaAttribute">
+        <Property Name="Name" Type="System.String">FirstName</Property>
+        <Property Name="IsMultiValued" Type="System.Boolean">False</Property>
+        <Property Name="IsAnchor" Type="System.Boolean">False</Property>
+        <Property Name="DataType" Type="Microsoft.MetadirectoryServices.AttributeType">String</Property>
+        <Property Name="AllowedAttributeOperation" Type="Microsoft.MetadirectoryServices.AttributeOperation">ImportExport</Property>
+        <Property Name="HiddenByDefault" Type="System.Boolean">False</Property>
+      </Property>
+      <Property Name="Department" Type="Microsoft.MetadirectoryServices.SchemaAttribute">
+        <Property Name="Name" Type="System.String">Department</Property>
+        <Property Name="IsMultiValued" Type="System.Boolean">False</Property>
+        <Property Name="IsAnchor" Type="System.Boolean">False</Property>
+        <Property Name="DataType" Type="Microsoft.MetadirectoryServices.AttributeType">String</Property>
+        <Property Name="AllowedAttributeOperation" Type="Microsoft.MetadirectoryServices.AttributeOperation">ImportExport</Property>
+        <Property Name="HiddenByDefault" Type="System.Boolean">False</Property>
+      </Property>
+      <Property Name="LastName" Type="Microsoft.MetadirectoryServices.SchemaAttribute">
+        <Property Name="Name" Type="System.String">LastName</Property>
+        <Property Name="IsMultiValued" Type="System.Boolean">False</Property>
+        <Property Name="IsAnchor" Type="System.Boolean">False</Property>
+        <Property Name="DataType" Type="Microsoft.MetadirectoryServices.AttributeType">String</Property>
+        <Property Name="AllowedAttributeOperation" Type="Microsoft.MetadirectoryServices.AttributeOperation">ImportExport</Property>
+        <Property Name="HiddenByDefault" Type="System.Boolean">False</Property>
+      </Property>
+      <Property Name="UserName" Type="Microsoft.MetadirectoryServices.SchemaAttribute">
+        <Property Name="Name" Type="System.String">UserName</Property>
+        <Property Name="IsMultiValued" Type="System.Boolean">False</Property>
+        <Property Name="IsAnchor" Type="System.Boolean">True</Property>
+        <Property Name="DataType" Type="Microsoft.MetadirectoryServices.AttributeType">String</Property>
+        <Property Name="AllowedAttributeOperation" Type="Microsoft.MetadirectoryServices.AttributeOperation">ImportExport</Property>
+        <Property Name="HiddenByDefault" Type="System.Boolean">False</Property>
+      </Property>
+    </Property>
+  </Property>
+</Object>
+```
 
 ## Refreshing the schema
 If the schema needs modifications later, you can alter the schema script and perform a ‘Refresh Schema’ on the defined MA.
