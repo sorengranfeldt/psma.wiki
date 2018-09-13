@@ -11,7 +11,7 @@ The import script takes five parameters -
 * $OperationType - the value of this parameter is either 'Full' or 'Delta' and depends on the type of import specified in the Run Profile.
 * $UsePagedImport - a boolean indicating whether or not this is a paged import (supported from version 5)
 * $PageSize - an integer value specifying how many objects to return if it is a paged import (supported from version 5)
-* $Schema - COMING IN NEXT VERSION
+* [$Schema](Schema) - a PSCustomObject specifying the schema for the MA
 
 The recommended template for the import script is -
 
