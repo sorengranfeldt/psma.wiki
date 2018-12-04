@@ -6,7 +6,7 @@ This is how to return the value of the Active Directory GUID as a binary which I
 ```powershell
 $obj = @{}
 $obj.id = $user.objectguid.tobytearray()
-$obj."[DN]" = $user.distinguishedname
+$obj.'[DN]' = $user.distinguishedname
 $obj.objectClass = "user"
 $obj
 ```
