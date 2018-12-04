@@ -2,7 +2,7 @@ The role of the import script is to return objects from the data source to the P
 
 This import script is run once for each Run Profile that includes an import step. The script MUST send a hash table matching the schema of the MA with all objects to the pipeline. The objects passed from this script will be handed over to FIM.
 
-You should download some of the sample scripts to see complete implementations of import scripts.
+You should download some of the sample scripts to see complete implementations of import scripts and you may be able to find some tips and tricks in the [FAQ](faq) section also.
 
 The import script takes five parameters -
 * $Username - the username specified in the Connectivity section of the MA
