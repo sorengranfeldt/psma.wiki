@@ -28,3 +28,20 @@ The following is getting a photo in binary format using a webclient for a user f
 $byteImg = $wc.DownloadData($url)
 $obj.Add("workPhoto",$byteImg)
 ```
+
+## Translate a string representation of an ObjectSID from GraphAPI/AzureAD to binary format
+On a PowerShell MA you want to match objects between AD and AAD on an immutable attribute. AAD stores the SID as a string, AD as binary. [Full Example](https://blog.darrenjrobinson.com/joining-identities-between-active-directory-and-azure-active-directory-using-microsoft-identity-manager/)
+
+```powershell
+# Create SID .NET object using SID string from AAD S-1-500-........ 
+$sid = New-Object system.Security.Principal.SecurityIdentifier $user.onPremisesSecurityIdentifier
+ 
+# Create a byte array for the length of the users SID
+$BinarySid = new-object byte[]($sid.BinaryLength)
+
+# Copy the binary SID into the byte array, starting at index 0
+$sid.GetBinaryForm($BinarySid, 0)
+
+# Add the SID to the user in the connector space
+$obj.Add("AADonPremiseSID",$BinarySid)
+```
