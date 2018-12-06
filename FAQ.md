@@ -45,3 +45,24 @@ $sid.GetBinaryForm($BinarySid, 0)
 # Add the SID to the user in the connector space
 $obj.Add("AADonPremiseSID",$BinarySid)
 ```
+
+## Setting Multi-Value Attributes 
+On a PowerShell MA you may need to handle multi-value attributes.
+In your [Schema](schema) script, you will need a multi-value attribute to store the data in.
+
+```powershell
+$obj | Add-Member -Type NoteProperty -Name "AADProxyAddresses|String[]" -Value ("smtp:user1@customer.com.au", "smtp:user1@customeroldname.com.au") 
+```
+
+In your [Import](import) script, you will need to enumerate the values and store them in the multi-value attribute.
+
+```powershell
+if ($user.proxyAddresses)
+     {
+         $proxyAddresses = @()
+         foreach($address in $user.proxyAddresses) {
+            $proxyAddresses += $address
+         }
+         $obj.Add("AADProxyAddresses",($proxyAddresses))
+     }
+```
