@@ -66,3 +66,13 @@ if ($user.proxyAddresses)
          $obj.Add("AADProxyAddresses",($proxyAddresses))
      }
 ```
+
+## Returning Active Directory environment information
+In your [Import](import) and [Export](export) scripts, you may want to use the Active Directory domain information to make your script a little more generic and robust to changes. I often use this snippet to detect the Active Directory environment my script is supposed to run in. With this I have access to all information about the current domain.
+
+```powershell
+$rootdse = get-adrootdse
+$dc = $rootdse.dnsHostName
+$domain = (get-addomain -server $dc).netbiosname
+write-debug "netbios-domainname $domain"
+```
