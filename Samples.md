@@ -26,6 +26,7 @@ Below you'll find other references where this MA is mentioned and used -
 * Darren J. Robinson - [Provisioning Hybrid Exchange/Exchange Online Mailboxes with Microsoft Identity Manager](https://blog.darrenjrobinson.com/provisioning-hybrid-exchangeexchange-online-mailboxes-with-microsoft-identity-manager/)
 * Darren J. Robinson - [Automating Azure AD B2B Guest Invitations using Microsoft Identity Manager](https://blog.darrenjrobinson.com/automating-azure-ad-b2b-guest-invitations-using-microsoft-identity-manager/)
 * Darren J. Robinson - [Microsoft Identity Manager PowerShell Management Agent for Oracle Internet Directory](https://blog.darrenjrobinson.com/microsoft-identity-manager-powershell-management-agent-for-oracle-internet-directory/)
+* Darren J. Robinson - [A Rudimentary RACF Management Agent for Microsoft Identity Manager](https://blog.darrenjrobinson.com/a-rudimentary-racf-management-agent-for-microsoft-identity-manager/)
 * Eihab Issac - [FIM 2010 R2: Provisioning Coexisting Exchange using PowerShell MA](http://fimcreativethoughts.blogspot.dk/2014/09/coexistence-exchange-provisioning.html)
 * Eihab Issac - [FIM 2010 R2: Overcome the slow performance of the Oracle Management Agent](http://fimcreativethoughts.blogspot.dk/2015/02/fim-2010-r2-overcome-slow-performance.html)
 * Kent Nordstrom - [Home Folder management](https://konab.com/homefolder-script-for-powershell-ma/)
