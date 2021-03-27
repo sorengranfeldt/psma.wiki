@@ -8,6 +8,11 @@ The import script takes five parameters -
 * $Username - the username specified in the Connectivity section of the MA
 * $Password - the password specified in the Connectivity section of the MA (send in clear text)
 * $Credentials - the username and password above as a PSCredential object
+* $Username - the username specified in the Connectivity section of the MA
+* $UsernameAux - the auxilary username specified in the Connectivity section of the MA
+* $PasswordAux - the auxilary password specified in the Connectivity section of the MA (send in clear text)
+* $CredentialsAux - the auxilary username and auxilary password above as a PSCredential object
+* $ConfigurationParameter - a collection of key/value of values specified in Configuration parameters for the MA
 * $OperationType - the value of this parameter is either 'Full' or 'Delta' and depends on the type of import specified in the Run Profile.
 * $UsePagedImport - a boolean indicating whether or not this is a paged import (supported from version 5)
 * $PageSize - an integer value specifying how many objects to return if it is a paged import (supported from version 5)
