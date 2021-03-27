@@ -4,7 +4,7 @@ This import script is run once for each Run Profile that includes an import step
 
 You should download some of the sample scripts to see complete implementations of import scripts and you may be able to find some tips and tricks in the [FAQ](faq) section also.
 
-The import script takes five parameters -
+The import script takes twelve parameters -
 * $Username - the username specified in the Connectivity section of the MA
 * $Password - the password specified in the Connectivity section of the MA (send in clear text)
 * $Credentials - the username and password above as a PSCredential object
