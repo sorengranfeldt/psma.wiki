@@ -13,6 +13,10 @@ The import script takes twelve parameters -
 * $PasswordAux - the auxilary password specified in the Connectivity section of the MA (send in clear text)
 * $CredentialsAux - the auxilary username and auxilary password above as a PSCredential object
 * $ConfigurationParameter - a collection of key/value of values specified in Configuration parameters for the MA
+  * Each value should be on a seperate line and key and value seperated by a comma or equal sign, i.e.
+    * Environment=PROD
+    * Servername=sx01.contoso.com
+
 * $OperationType - the value of this parameter is either 'Full' or 'Delta' and depends on the type of import specified in the Run Profile.
 * $UsePagedImport - a boolean indicating whether or not this is a paged import (supported from version 5)
 * $PageSize - an integer value specifying how many objects to return if it is a paged import (supported from version 5)
