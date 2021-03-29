@@ -6,6 +6,8 @@ The PS MA uses extensive tracing throughout the code. You can get at this inform
 
 Other errors and script errors that are not caught by the MA and the logging mechanics can be found in the Application Event Log.
 
+To send general output from PSMA scripts to the Windows Application Event log, see [this example](https://blog.darrenjrobinson.com/sending-granfeldt-powershell-management-agent-events-to-the-windows-application-event-log/). 
+
 ## Earlier versions
 You can redirect logging information to a file. Create and specify the following registry key to set the file name for debugging information.
 
