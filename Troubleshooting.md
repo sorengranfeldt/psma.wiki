@@ -18,7 +18,7 @@ Other errors and warnings that are not caught by the MA and the logging mechanic
 ## Trace and debug information from your scripts
 As of version 5.5.1.1017, you can now use _Write-Debug_, _Write-Verbose_, _Write-Progress_, _Write-Warning_ and _Write-Error_ in your scripts. Information from these lines is picked up and send to the trace log.
 
-To make sure that output from Write-Verbose and similar, you should set the correponding preference to 'Continue' in the start of your scripts, i.e.
+To make sure that output from Write-Verbose and similar, you should set the corresponding preference to 'Continue' in the start of your scripts, i.e.
 
 ```powershell
 $VerbosePreference = 'Continue'
@@ -37,6 +37,7 @@ As of build 5.5.3508, you need to create an eventlog source called "PowerShell M
 ```powershell
 New-EventLog -Source "PowerShell Management Agent" -LogName Application
 ```
+You can send PSMA script output as Events to the Windows Event Log. See [this example](https://blog.darrenjrobinson.com/sending-granfeldt-powershell-management-agent-events-to-the-windows-application-event-log/) for more information. 
 
 ## Problem: Wrong or missing PowerShell Execution Policy
 Make sure that the FIM Synchronization Service service account is able to execute script on the FIM server. A hint for doing this is trying to start a PowerShell prompt using RunAs as the service account and make sure that the PowerShell scripts can be executed as that user / in that security context. Also, verify that the PowerShell Script Execution Policy has been configured correctly (see more about using the [Set-ExecutionPolicy Cmdlet here](http://technet.microsoft.com/en-us/library/ee176961.aspx))
@@ -51,7 +52,7 @@ Since the Management Agent is a DLL download from the internet, it may become bl
 ## Problem: Error on schema import
 If the Management Agent is unable to properly interpret the schema file, it displays this error -
 
-_Unable to retreive schema. Error: An anchor attribute defined by the extension must not be of type Reference or Boolean. A multivalued attribute defined by the extension must not be of type Boolean._
+_Unable to retrieve schema. Error: An anchor attribute defined by the extension must not be of type Reference or Boolean. A multivalued attribute defined by the extension must not be of type Boolean._
 
 This might be a bit confusing. However, often times this is because no anchor is defined. Please see schema section for more information on how to schema script with proper object types.
 
