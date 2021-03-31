@@ -10,9 +10,9 @@ param
  $Username,
  $Password,
  $Credentials,
- $UsernameAux,
- $PasswordAux,
- $CredentialsAux,
+ $AuxUsername,
+ $AuxPassword,
+ $AuxCredentials,
  $Action, # will be set to either 'Set' or 'Change'
  $OldPassword,
  $NewPassword,
