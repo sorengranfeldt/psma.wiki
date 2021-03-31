@@ -8,9 +8,9 @@ PARAM
   $Username,
   $Password,
   $Credentials,
-  $UsernameAux,
-  $PasswordAux,
-  $CredentialsAux,
+  $AuxUsername,
+  $AuxPassword,
+  $AuxCredentials,
   $ExportType,
   $Schema
 )
@@ -31,9 +31,9 @@ The export script is given the following parameters -
 * $Username - this is the username specified on the management agent
 * $Password - this is the password specified for the user on the management agent (sent in cleartext, so take appropriate security measures to protect this) 
 * $Credentials - the username and password above as a PSCredential object
-* $UsernameAux - the auxilary username specified in the Connectivity section of the MA
-* $PasswordAux - the auxilary password specified in the Connectivity section of the MA (send in clear text)
-* $CredentialsAux - the auxilary username and auxilary password above as a PSCredential object
+* $AuxUsername - the auxilary username specified in the Connectivity section of the MA
+* $AuxPassword - the auxilary password specified in the Connectivity section of the MA (send in clear text)
+* $AuxCredentials - the auxilary username and auxilary password above as a PSCredential object
 * $ConfigurationParameter - a collection of key/value of values specified in Configuration parameters for the MA
 * $ExportType - this will be either 'Full' or 'Delta' depending on the configured Export Run Profile (this parameter is supported from build 5.5.3501 and later)
 All objects are passed in the pipeline as complete objects with their values populates / shaped like the Sync Service expects to read them back.
