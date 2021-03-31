@@ -5,6 +5,16 @@ The MA expects the schema script to return at least one object (PSCustomObject) 
 Below is a sample schema script that defines a 'user' object type / object class -
 
 ```powershell
+param
+(
+	$Username,
+	$Password,
+	$Credentials,
+	$AuxUsername,
+	$AuxPassword,
+	$AuxCredentials,
+	$ConfigurationParameter
+)
 $obj = New-Object -Type PSCustomObject
 $obj | Add-Member -Type NoteProperty -Name "Anchor-Id|String" -Value 1
 $obj | Add-Member -Type NoteProperty -Name "objectClass|String" -Value "user"
