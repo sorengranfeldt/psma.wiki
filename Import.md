@@ -9,9 +9,9 @@ The import script takes twelve parameters -
 * $Password - the password specified in the Connectivity section of the MA (send in clear text)
 * $Credentials - the username and password above as a PSCredential object
 * $Username - the username specified in the Connectivity section of the MA
-* $UsernameAux - the auxilary username specified in the Connectivity section of the MA
-* $PasswordAux - the auxilary password specified in the Connectivity section of the MA (send in clear text)
-* $CredentialsAux - the auxilary username and auxilary password above as a PSCredential object
+* $AuxUsername - the auxilary username specified in the Connectivity section of the MA
+* $AuxPassword - the auxilary password specified in the Connectivity section of the MA (send in clear text)
+* $AuxCredentials - the auxilary username and auxilary password above as a PSCredential object
 * $ConfigurationParameter - a collection of key/value of values specified in Configuration parameters for the MA
   * Each value should be on a seperate line and key and value seperated by a comma or equal sign, i.e.
     * Environment=PROD
@@ -30,9 +30,9 @@ PARAM
   $Username,
   $Password,
   $Credentials,
-  $Credentials,
-  $UsernameAux,
-  $PasswordAux,
+  $AuxUsername,
+  $AuxPassword,
+  $AuxCredentials,
   $OperationType,
   $UsePagedImport,
   $PageSize,
