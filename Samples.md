@@ -7,6 +7,7 @@ Below you'll find other references where this MA is mentioned and used -
 * Almero Steyn - [Using PowerShell to connect to SAP](http://www.puttyq.com/new-webserviceproxy-could-not-load-file-or-assembly/#)
 * Darren J. Robinson - [Identity Manager Management Agents](https://blog.darrenjrobinson.com/identity-manager-management-agents/)
 * Darren J. Robinson - [Multi-Threading Granfeldt PowerShell Management Agent Import Scripts](https://blog.darrenjrobinson.com/multi-threading-granfeldt-powershell-management-agent-imports/)
+* Darren J. Robinson - [A Dynamics 365 Finance & Operations Management Agent for Microsoft Identity Manager](https://blog.darrenjrobinson.com/a-dynamics-365-finance-operations-management-agent-for-microsoft-identity-manager/)
 * Darren J. Robinson - [A PowerShell FIM/MIM Management Agent for AzureAD Groups using Differential Sync and Paged Imports](https://blog.darrenjrobinson.com/how-to-create-a-powershell-fimmim-management-agent-for-azuread-groups-using-differential-sync-and-paged-imports/)
 * Darren J. Robinson - [An Azure MFA Management Agent for User MFA Reporting using Microsoft Identity Manager](https://blog.darrenjrobinson.com/an-azure-mfa-management-agent-for-user-mfa-reporting-using-microsoft-identity-manager/)
 * Darren J. Robinson - [Building a Microsoft Identity Manager PowerShell Management Agent for Workday HR](https://blog.darrenjrobinson.com/building-a-microsoft-identity-manager-powershell-management-agent-for-workday-hr/)
