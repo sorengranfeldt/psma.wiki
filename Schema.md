@@ -23,7 +23,8 @@ $obj | Add-Member -Type NoteProperty -Name "FirstName|String" -Value "Soren"
 $obj | Add-Member -Type NoteProperty -Name "LastName|String" -Value "Granfeldt"
 $obj | Add-Member -Type NoteProperty -Name "DisplayName|String" -Value "Soren Granfeldt"
 $obj | Add-Member -Type NoteProperty -Name "Description|String" -Value "Standard User"
-$obj | Add-Member -Type NoteProperty -Name "ObjectSID|Binary" -Value 0x10
+$obj | Add-Member -Type NoteProperty -Name "ImportOnly-ObjectSID|Binary" -Value 0x10
+$obj | Add-Member -Type NoteProperty -Name "ExportOnly-Password|String" -Value 'dummy'
 $obj | Add-Member -Type NoteProperty -Name "DateValue|String" -Value (Get-Date)
 $obj | Add-Member -Type NoteProperty -Name "JustABoolean|Boolean" -Value $true
 $obj | Add-Member -Type NoteProperty -Name "Manager|Reference" -Value 2
@@ -33,7 +34,9 @@ $obj
 ```
 
 If the property is an anchor attribute (only one anchor can be specified per object type), it must be prefixed with the case-sensitive text ‘_Anchor-_‘. An anchor cannot be of type Reference or Boolean.
- 
+
+You can mark an attribute for ImportOnly or ExportOnly by prefixing the attribute name with the text ‘_ImportOnly-_‘ or ‘_ExportOnly-_‘, i.e. as shown in the sample above for the ObjectSID and the Password attributes (the prefix text will be automatically removed from the attribute name upon schema discovery). These prefixes cannot be combined and they cannot be done for the attribute marked as anchor. These prefixes are supported from version 5.6.4.2022 and later.
+
 As can be seen from the sample above, the name of each property of the object returned must be on the form '_<name>|<type>_', i.e. ‘_AccountName|String_’. Supported types are -
 * String
 * Integer
@@ -72,7 +75,7 @@ Each anchor and attribute NoteProperty is of type SchemaAttribute (from FIM/MIM)
 * _IsMultiValued_ - a boolean telling if it is multivalued
 * _IsAnchor_ - a boolean telling if it is an anchor
 * _DataType_ - an AttributeType object telling the type of attribute, i.e. String (use .ToString() in PowerShell to get value)
-* _AllowedAttributeOperation_ - a string telling the allowed operations. This is not used or supported by the PSMA currently.
+* _AllowedAttributeOperation_ - a string telling the allowed operations. This is supported from version 5.6.4.2022 and later.
 * _HiddenByDefault_ - a boolean telling if the attribute should be hidden in the GUI. This is not used or supported for ECMA2 MA currently.
 
 Below is a sample output of a $Schema object with a person objectclass/type -
