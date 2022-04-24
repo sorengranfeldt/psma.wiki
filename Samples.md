@@ -4,6 +4,8 @@ The author did a presentation on the FIM Team User Group meeting back in July 20
 
 ## Other references
 Below you'll find other references where this MA is mentioned and used -
+* Paul Barratt - [Generating delta imports out of thin air](https://www.idfocus.co.uk/?p=416)
+* Paul Barratt - [Migrating SID and SID history using MIM](https://www.idfocus.co.uk/?p=425)
 * Almero Steyn - [Using PowerShell to connect to SAP](http://www.puttyq.com/new-webserviceproxy-could-not-load-file-or-assembly/#)
 * Darren J. Robinson - [Identity Manager Management Agents](https://blog.darrenjrobinson.com/identity-manager-management-agents/)
 * Darren J. Robinson - [Multi-Threading Granfeldt PowerShell Management Agent Import Scripts](https://blog.darrenjrobinson.com/multi-threading-granfeldt-powershell-management-agent-imports/)
