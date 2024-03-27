@@ -1,6 +1,6 @@
 To install the PowerShell Management Agent (MA) on your FIM/MIM server, all you need is the setup program. The package is a packaged Management Agent.
 
-To install, complete this steps -
+To install, follow these steps -
 1. Download the latest version of the MA to your Synchronization Service server
 2. Close any running Synchronization Service Manager instances
 3. Run the setup on your FIM Synchronization Service server to install the MA.
@@ -17,4 +17,4 @@ New-EventLog -Source "PowerShell Management Agent" -LogName Application
 * Microsoft Forefront Identity Manager 2010 R2 Service Pack 1 or later (build 4.1.3508 or later)
 * Windows Server 2008 R2 or later
 * PowerShell 3.0
-* NET Framework 4.5.2
+* NET Framework 4.8

@@ -68,7 +68,7 @@ if ($user.proxyAddresses)
 ```
 
 ## Returning Active Directory environment information
-In your [Import](import) and [Export](export) scripts, you may want to use the Active Directory domain information to make your script a little more generic and robust to changes. I often use this snippet to detect the Active Directory environment my script is supposed to run in. With this I have access to all information about the current domain.
+In your [Import](import) and [Export](export) scripts, you may consider utilizing Active Directory domain information to enhance the versatility and resilience of your script against potential changes. The following snippet can be used to detect the Active Directory environment your script is intended to operate in, providing access to all information about the current domain -
 
 ```powershell
 $rootdse = get-adrootdse
@@ -76,3 +76,5 @@ $dc = $rootdse.dnsHostName
 $domain = (get-addomain -server $dc).netbiosname
 write-debug "netbios-domainname $domain"
 ```
+
+This snippet retrieves the root DSE (Directory Service Entry) of the Active Directory forest, extracts the DNS hostname of the domain controller, and then retrieves the NetBIOS name of the domain. This information can be valuable for configuring your script dynamically based on the Active Directory environment it is operating within.

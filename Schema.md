@@ -1,6 +1,6 @@
-You can define exactly the schema needed for your Management Agent (MA). The schema script is typically dictated by the data source or system that the scripts communicate with. Therefore, it’s up to the user of this MA to define the schema (and anchor value) by creating a schema definition script.
+You can define the exact schema needed for your Management Agent (MA). The schema script is typically determined by the data source or system that the scripts communicate with. Therefore, it's up to the user of this MA to define the schema (and anchor value) by creating a schema definition script.
 
-The MA expects the schema script to return at least one object (PSCustomObject) per object type (object class) that you want to support with the MA. The object returned must include a value for ‘objectClass’ and at least one anchor attribute specified with the prefix ‘Anchor-‘ text, which indicate this to be an anchor attribute (the prefix text will be automatically removed from the attribute name upon schema discovery).
+The MA expects the schema script to return at least one object (PSCustomObject) per object type (object class) that you want to support with the MA. The object returned must include a value for ‘objectClass’ and at least one anchor attribute specified with the prefix ‘Anchor-‘, indicating it as an anchor attribute (the prefix text will be automatically removed from the attribute name upon schema discovery).
 
 Below is a sample schema script that defines a 'user' object type / object class -
 
@@ -58,7 +58,7 @@ new-object -typename psobject -prop @{
 }
 ```
 ## Using the schema (the $Schema parameter)
-The Import and Export scripts gets passed a parameter named $Schema that has a PSCustomObject describing the schema. You can use this object in your scripts to make them more generic. The schema object is made up of nested PSCustomObjects and will have this structure (depending on your schema) -
+The Import and Export scripts receive a parameter named $Schema that has a PSCustomObject describing the schema. You can use this object in your scripts to make them more generic. The schema object is made up of nested PSCustomObjects and follows this structure (depending on your schema) -
 
 * The root object will have one or more NoteProperties with name like the available objectclasses/types, i.e. person
 
@@ -72,11 +72,11 @@ And under each of the above objectclass property is a PSCustomObject with these 
 Each anchor and attribute NoteProperty is of type SchemaAttribute (from FIM/MIM) and has the following information -
 
 * _Name_ - The name of the attribute
-* _IsMultiValued_ - a boolean telling if it is multivalued
-* _IsAnchor_ - a boolean telling if it is an anchor
-* _DataType_ - an AttributeType object telling the type of attribute, i.e. String (use .ToString() in PowerShell to get value)
+* _IsMultiValued_ - a boolean indicating if it is multivalued
+* _IsAnchor_ - a boolean indicating if it is an anchor
+* _DataType_ - an AttributeType object indicating the type of attribute, i.e. String (use .ToString() in PowerShell to get value)
 * _AllowedAttributeOperation_ - a string telling the allowed operations. This is supported from version 5.6.4.2022 and later.
-* _HiddenByDefault_ - a boolean telling if the attribute should be hidden in the GUI. This is not used or supported for ECMA2 MA currently.
+* _HiddenByDefault_ - a boolean telling if the attribute should be hidden in the GUI. This is not currently used or supported for ECMA2 MA.
 
 Below is a sample output of a $Schema object with a person objectclass/type -
 ```xml

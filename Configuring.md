@@ -1,20 +1,20 @@
 ## Configuring the PowerShell Management Agent
-The Management Agent (MA) is built on the Extensible Connectivity 2.0 Management Agent Framework (ECMA 2.0) provided as part of the Forefront Identity Manager 2010/R2.
+The Management Agent (MA) is built on the Extensible Connectivity 2.0 Management Agent Framework (ECMA 2.0), provided as part of the Forefront Identity Manager 2010/R2.
 
-It runs as an import/export MA that allows for PowerShell scripts to be run to collect objects for import and an export script for each Connector Space (CS) object of the MA. The names of the PowerShell scripts are defined in the global parameter section of the configuration of the MA (see below).
+It operates as an import/export MA, enabling PowerShell scripts to collect objects for import and an export script for each Connector Space (CS) object of the MA. The names of the PowerShell scripts are defined in the global parameter section of the MA configuration (see below).
 
-The MA is state-based meaning that you should do imports to confirm exports.
- 
-It uses three different PowerShell scripts (besides a schema script) which all must be located in a directory on the FIM Synchronization Service server. It is recommended that all scripts are be located in a paths without spaces.
+The MA functions in a state-based manner, implying that imports should confirm exports.
+
+It utilizes three distinct PowerShell scripts (in addition to a schema script), all of which must be located in a directory on the FIM Synchronization Service server. It's recommended that these scripts be stored in paths without spaces.
 
 ## Security context and credentials
-The MA supports two sets of credentials (both optional); the one set of credentials is passed to all the scripts (no change from earlier versions), however, the other set of credentials is used as the security context under which all scripts are run. This present you with some nice options for mixing and matching credentials to build scripts that work under the correct credentials.
+The MA supports two sets of credentials (both optional); one set of credentials is passed to all the scripts (no change from earlier versions), while the other set of credentials is used as the security context under which all scripts are run. This provides you with some nice options for mixing and matching credentials to build scripts that work under the correct security context.
 
-All scripts are executed in the security context of the FIM Synchronization Service account if you do not specify impersonation credentials. Otherwise, scripts are run under the context of user specified under the Impersonation credentials. The account that runs the script must be entitled to read the script file location and to execute PowerShell scripts.
+All scripts are executed in the security context of the FIM Synchronization Service account if you do not specify impersonation credentials. Otherwise, scripts are run under the context of the user specified in the Impersonation credentials. The account that runs the script must have the necessary permissions to read the script file location and execute PowerShell scripts.
 
-Also, it is recommended to specify a full path to each of the scripts. If you don't specify a path, then C:\%SystemRoot%\System32 will be assumed (not desirable).
+It is also recommended to specify a full path for each script. If no path is specified, then C:%SystemRoot%\System32 will be assumed (which is not desirable).
 
-You should have a fair amount of experience with PowerShell to write solid scripts that will work with this MA. In the download section, you'll find sample scripts to help you on your way.
+You should have a fair amount of experience with PowerShell to write solid scripts that will work with this MA. In the download section, you'll find sample scripts to help you get started.
 
 ## Provisioning
 Provisioning to the MA can be done through traditional provisioning code or through Synchronization Rules. It’s up to the user of the MA to specify the anchor attribute value. Also, the MA support datasource constructed anchors. You can find more on specifying anchor values in import and schema documentation.
