@@ -12,6 +12,7 @@ PARAM
   $AuxPassword,
   $AuxCredentials,
   $ExportType,
+  $ExportPageNumber,
   $Schema
 )
 
@@ -36,17 +37,18 @@ The export script is given the following parameters -
 * $AuxCredentials - the auxilary username and auxilary password above as a PSCredential object
 * $ConfigurationParameter - a collection of key/value of values specified in Configuration parameters for the MA
 * $ExportType - this will be either 'Full' or 'Delta' depending on the configured Export Run Profile (this parameter is supported from build 5.5.3501 and later)
+* $ExportPageNumber - an integer that denotes the current page number during export operations. It begins at 0 and is suitable for executing initialization tasks exclusively needed for the first export iteration.
 All objects are passed in the pipeline as complete objects with their values populates / shaped like the Sync Service expects to read them back.
 * [$Schema](Schema) - a PSCustomObject specifying the schema for the MA
 
 All objects are sent in the pipeline as 'object replacements'. This means that you're getting the exported objects exactly as FIM expects to read it back. Therefore, you'll only get attributes that have values. If an attribute is not present on the object (in the ChangedAttributenames list), you must clear it (set it to null) and/or not return it in import. For more information, you can refer to sample scripts and comments within these.
 
 ## Simple or complex export objects?
-On the configuration for the management agent, you can specify whether you want simple objects or plain connector space objects sent to your export script.
+In the configuration for the management agent, you can specify whether you want simple objects or plain connector space objects to be sent to your export script.
 
-If you select the checkbox 'Export simple object' (default) on the Global Parameters configuration page, the MA populates the export pipeline with objects of type PSCustomObjects with control values. If this is left unchecked, the export script will receive objects of type CSEntryChange.
+If you select the checkbox 'Export simple object' (default) on the Global Parameters configuration page, the MA populates the export pipeline with objects of type PSCustomObjects containing control values. If left unchecked, the export script will receive objects of type CSEntryChange.
 
-If you opt for simple objects instead of CSEntryChange objects, you will get objects of type PSCustomObject where all existing attributes will available on the objects as note properties (NoteProperty). If an attribute is null (non-existing), it will not exist as a property on the PSCustomObject either. Also, the simple object will have some control values -
+Opting for simple objects instead of CSEntryChange objects will yield objects of type PSCustomObject, where all existing attributes will be available as note properties (NoteProperty) on the objects. If an attribute is null (non-existent), it will not be present as a property on the PSCustomObject. Additionally, the simple object will include some control values. -
 
 * [Identifier] - the GUID (type string) of the connector space object; use this as identifier to return status for export objects
 * [IdentifierAsGuid] - the same {"[Identifier]"} as above; only as a type GUID.

@@ -1,8 +1,8 @@
-The role of the import script is to return objects from the data source to the PowerShell MA / FIM.
+The role of the import script is to retrieve objects from the data source and pass them to the PowerShell MA / FIM.
 
-This import script is run once for each Run Profile that includes an import step. The script MUST send a hash table matching the schema of the MA with all objects to the pipeline. The objects passed from this script will be handed over to FIM.
+This import script runs once for each Run Profile that includes an import step. The script MUST send a hash table matching the schema of the MA with all objects to the pipeline. These objects passed from the script will be handed over to FIM.
 
-You should download some of the sample scripts to see complete implementations of import scripts and you may be able to find some tips and tricks in the [FAQ](faq) section also.
+To see complete implementations of import scripts and potentially discover tips and tricks, you should download some of the sample scripts. You may also find useful information in the FAQ section
 
 The import script takes twelve parameters -
 * $Username - the username specified in the Connectivity section of the MA
@@ -19,6 +19,7 @@ The import script takes twelve parameters -
 
 * $OperationType - the value of this parameter is either 'Full' or 'Delta' and depends on the type of import specified in the Run Profile.
 * $UsePagedImport - a boolean indicating whether or not this is a paged import (supported from version 5)
+* $ImportPageNumber - an integer that signifies the current page number during import operations. It starts at 0 and can be utilized for initializing tasks specifically required for the first import iteration. Mostly relevant for paged imports (available from version 5.6.0327.2024).
 * $PageSize - an integer value specifying how many objects to return if it is a paged import (supported from version 5)
 * [$Schema](Schema) - a PSCustomObject specifying the schema for the MA
 
@@ -36,6 +37,7 @@ PARAM
   $OperationType,
   $UsePagedImport,
   $PageSize,
+  $ImportPageNumber,
   $Schema
 )
 
@@ -110,7 +112,7 @@ If you want to support delta imports of deletes, you should add an extra key/val
 ```powershell
 if ($OperationType -eq 'Delta')
 {
-  ... <code to read objects from datasource> ....
+  #... <code to read objects from datasource> ....
   $Obj = @{}
   if ($MyObject.IsDeleted)
   {
@@ -121,7 +123,7 @@ if ($OperationType -eq 'Delta')
   }
   else
   {
-    ... <code to return normal object > ...
+    #... <code to return normal object > ...
   }
 }
 ```
@@ -129,9 +131,9 @@ if ($OperationType -eq 'Delta')
 If it's a delta delete, you don't have return any other properties than the anchor, the [ObjectClass] and the [ChangeType]. For Full Imports, do NOT return deleted objects and do NOT add the '[ChangeType]' value as this is default set to 'Add' for non-deletes.
 
 ## Paged imports
-The MA supports paged imports as of version 5. If you specify on the MA, that the import script supports paged import then the import script will be called one or more times depending on the numbers of objects that it returns.
+The MA supports paged imports as of version 5. If you specify on the MA that the import script supports paged import, then the import script will be called one or more times depending on the number of objects it returns.
 
-The import script is passed a value in the $PageSize parameter which specifies the maximum number of objects that should be returned (you can return less if needed). The value passed in $PageSize is the pagesize value from the current Run Profile. If there are more objects to return, you should set the global variable $MoreToImport to true and save any needed paging information in the global variable $PageToken variable before returning. As long as the $MoreToImport variable is set to true, your import script will be called again.
+The import script is passed a value in the $PageSize parameter, which specifies the maximum number of objects that should be returned (you can return fewer if needed). The value passed in $PageSize is the page size value from the current Run Profile. If there are more objects to return, you should set the global variable $MoreToImport to true and save any needed paging information in the global variable $PageToken before returning. As long as the $MoreToImport variable is set to true, your import script will be called again.
 
 * $global:PageToken - holds paging token and is passed to import script on subsequent import calls. You should use this to keep track on which objects, you have returned to the MA/FIM.
 * $global:MoreToImport - is a boolean that should be set to _$True_ if there are more objects to be returned and it should be set to _$False_ if the import script has returned the last objects for the import run.

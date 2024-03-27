@@ -1,15 +1,15 @@
-I want to stress that this is a free product and therefore no free support is provided. For general questions, please post in the FIM 2010 forums where good people (and me sometimes) are ready to help.
+I want to emphasize that this is a free product, and therefore, no free support is provided. For general questions, please post them in the FIM 2010 forums where helpful individuals (including myself sometimes) are ready to assist.
 
-You can buy this Management Agent and get support through purchase. Please contact me at soren@granfeldt.dk for price and details. If you discover problems or have some neat scripts for the MA, please send them to soren@granfeldt.dk or leave as comments and I'll make them available for public download. Please do not use this email for support as there is no free direct support.
+You can purchase this Management Agent and receive support through your purchase. Please contact me at soren@granfeldt.dk for pricing and details. If you encounter issues or have some useful scripts for the MA, please send them to soren@granfeldt.dk or leave them as comments, and I'll make them available for public download. However, please refrain from using this email for support inquiries as direct support is not provided free of charge.
 
-You can help to improve the all-round quality and reach of this Management Agent. Below you can find tips and tricks from the community and users of this Management Agent. 
+Your contributions can help improve the overall quality and reach of this Management Agent. Below, you can find tips and tricks from the community and users of this Management Agent.
 
 ***
 
 ## General troubleshooting
 The MA uses extensive tracing throughout the code. You can get at this information in different manners. So, when configuring and creating/testing script, you can use a tool like [DebugView](http://technet.microsoft.com/en-us/sysinternals/bb896647) to catch tracing information from this MA.
 
-Make sure 'Capture Global Win32' is ticked in the Capture menu of and for a more readable tracelog in DebugView, you should remove the tick mark at "Force Carriage Returns" under Options in [DebugView](http://technet.microsoft.com/en-us/sysinternals/bb896647).
+Ensure 'Capture Global Win32' is enabled in the Capture menu. For a more readable tracelog in DebugView, remove the tick mark at "Force Carriage Returns" under Options in [DebugView](http://technet.microsoft.com/en-us/sysinternals/bb896647).
 
 Other errors and warnings that are not caught by the MA and the logging mechanics can be found in the Application Event Log on your Synchronization Server.
 
