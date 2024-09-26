@@ -1,10 +1,10 @@
 _NEW_ - Get help from the MA from the [PSMA AI Assistent](https://chatgpt.com/g/g-lxQzqGMp5-granfeldt-powershell-ma-assistent)
 
-I want to emphasize that this is a free product, and therefore, no free support is provided. For general questions, please post them in the FIM 2010 forums where helpful individuals (including myself sometimes) are ready to assist.
+I want to emphasize that this is a free product, and as such, no free support is offered. For general questions, please post them in the FIM 2010 forums, where helpful individuals (including myself occasionally) are available to assist.
 
-You can purchase this Management Agent and receive support through your purchase. Please contact me at soren@granfeldt.dk for pricing and details. If you encounter issues or have some useful scripts for the MA, please send them to soren@granfeldt.dk or leave them as comments, and I'll make them available for public download. However, please refrain from using this email for support inquiries as direct support is not provided free of charge.
+If you wish to purchase this Management Agent with support, please contact me at soren@granfeldt.dk for pricing and details. Additionally, if you encounter any issues or have useful scripts for the MA, feel free to send them to soren@granfeldt.dk or leave them in the comments, and I will make them available for public download. However, please do not use this email for support inquiries, as direct support is not available without a purchase.
 
-Your contributions can help improve the overall quality and reach of this Management Agent. Below, you can find tips and tricks from the community and users of this Management Agent.
+Your contributions can help enhance the quality and reach of this Management Agent. Below, you’ll find tips and tricks shared by the community and users of this MA.
 
 ***
 
