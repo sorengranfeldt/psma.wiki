@@ -18,4 +18,4 @@ New-EventLog -Source "PowerShell Management Agent" -LogName Application
 * Windows Server 2008 R2 or later
 * PowerShell 3.0
 * PowerShell 7+
-* NET Framework 4.8
+* NET Framework 4.8.1
