@@ -1,3 +1,8 @@
+As of version 6.x, the PSMA now supports **both Windows PowerShell 5.1 and PowerShell 7.5+** through a hybrid engine selection system -
+
+- **Windows PowerShell 5.1** (default) - Maintains full backward compatibility and handles all impersonated operations
+- **PowerShell 7.5+** - Modern features and better performance for non-impersonated operations
+
 ### Hybrid Engine Approach
 
 **IMPORTANT**: PowerShell 7 impersonation is not currently implemented. The PowerShell version is user-selectable in the Connectivity parameters:
