@@ -17,4 +17,5 @@ New-EventLog -Source "PowerShell Management Agent" -LogName Application
 * Microsoft Forefront Identity Manager 2010 R2 Service Pack 1 or later (build 4.1.3508 or later)
 * Windows Server 2008 R2 or later
 * PowerShell 3.0
+* PowerShell 7+
 * NET Framework 4.8
