@@ -5,15 +5,16 @@ The export script should be able to handle one or more objects sent in the pipel
 ```powershell
 PARAM
 (
-  $Username,
-  $Password,
-  $Credentials,
-  $AuxUsername,
-  $AuxPassword,
-  $AuxCredentials,
-  $ExportType,
-  $ExportPageNumber,
-  $Schema
+$Username,
+$Password,
+$Credentials,
+$AuxUsername,
+$AuxPassword,
+$AuxCredentials,
+$ConfigurationParameter,
+$ExportType,
+$ExportPageNumber,
+$Schema
 )
 
 BEGIN
