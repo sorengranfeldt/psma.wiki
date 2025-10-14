@@ -16,6 +16,10 @@ It is also recommended to specify a full path for each script. If no path is spe
 
 You should have a fair amount of experience with PowerShell to write solid scripts that will work with this MA. In the download section, you'll find sample scripts to help you get started.
 
+## Connectivity
+The Connectivity configuration now includes the option for PowerShell Engine Configuration. The default is Windows PowerShell as installed on your FIM/MIM Sync Server. 
+Optionally (per Management Agent) if you have PowerShell 7 installed on your FIM/MIM Sync Server select PowerShell 7 from the dropdown PowerShell Version list and provide the path to your PowerShell 7 installation (by default c:\Program Files\Powershell\7\pwsh.exe).
+
 ## Provisioning
 Provisioning to the MA can be done through traditional provisioning code or through Synchronization Rules. It’s up to the user of the MA to specify the anchor attribute value. Also, the MA support datasource constructed anchors. You can find more on specifying anchor values in import and schema documentation.
 
