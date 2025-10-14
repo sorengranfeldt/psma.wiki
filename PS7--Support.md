@@ -12,7 +12,7 @@ Starting with version 6.x, the PSMA now supports **both Windows PowerShell 5.1 a
 
 This hybrid approach gives you PowerShell 7's modern features and performance when possible, with automatic fallback to Windows PowerShell 5.1 only when impersonation is configured.
 
-Windows PowerShell 5.1 remains the default to ensure compatibility with existing implementations. For detailed information, see [PowerShell Version Support](PowerShell-Version-Support.md).
+Windows PowerShell 5.1 remains the default to ensure compatibility with existing implementations. For detailed information, see [PowerShell Version Support](PS7--on-Windows-Server.md).
 
 ### Configuration Notes
 
