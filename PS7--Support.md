@@ -45,77 +45,14 @@ $result = if ($value) { $value } else { "default" }
 $status = if ($condition) { "success" } else { "failure" }
 ```
 
-**Synchronization Service account**
-
-- **Impersonate a client after authentication** (`SeImpersonatePrivilege`)
-- **Adjust memory quotas for a process** (`SeIncreaseQuotaPrivilege`)
-- **Profile single process** (`SeProfileSingleProcessPrivilege`)
-- **Back up files and directories** (`SeBackupPrivilege`)
-- **Restore files and directories** (`SeRestorePrivilege`)
-
-> Microsoft also requires callers of `LoadUserProfile` to run as LocalSystem or a local administrator. If you use a custom service account, ensure it is a local admin on the PSMA server in addition to holding the rights above.
-
-**Run-as/impersonated account**
-
-- **Adjust memory quotas for a process** (`SeIncreaseQuotaPrivilege`)
-- **Profile single process** (`SeProfileSingleProcessPrivilege`)
-
-Assign the rights using the option that suits your environment:
-
-1. **Local Security Policy (standalone or lab machines)**
-	- Sign in with local administrator rights and start `secpol.msc`.
-	- Navigate to `Security Settings ▸ Local Policies ▸ User Rights Assignment`.
-	- Add the synchronization service account to each policy listed above (*Impersonate a client after authentication*, *Adjust memory quotas for a process*, *Profile single process*, *Back up files and directories*, *Restore files and directories*).
-	- Add the run-as account to *Adjust memory quotas for a process* and *Profile single process* (you can add both accounts to these policies).
-	- Select **OK** and restart the Synchronization Service or sign the accounts out/in so the rights become active.
-2. **Group Policy (domain-managed servers)**
-	- In the Group Policy Management Console, edit or create a GPO linked to the PSMA server.
-	- Go to `Computer Configuration ▸ Windows Settings ▸ Security Settings ▸ Local Policies ▸ User Rights Assignment` and add the accounts to the same policies as above.
-	- Force a policy refresh with `gpupdate /target:computer /force` or reboot the server.
-3. **Command-line automation (secedit)**
-	- Create an INF file (for example `C:\Temp\psma-rights.inf`) with your account names:
-
-	  ```ini
-	  [Unicode]
-	  Unicode=yes
-	  [Version]
-	  signature="$CHICAGO$"
-	  Revision=1
-	  [Privilege Rights]
-	  SeImpersonatePrivilege = CONTOSO\MIMSyncSvc
-	  SeIncreaseQuotaPrivilege = CONTOSO\MIMSyncSvc, CONTOSO\psma-run
-	  SeProfileSingleProcessPrivilege = CONTOSO\MIMSyncSvc, CONTOSO\psma-run
-	  SeBackupPrivilege = CONTOSO\MIMSyncSvc
-	  SeRestorePrivilege = CONTOSO\MIMSyncSvc
-	  ```
-
-	- Apply it with elevated PowerShell or Command Prompt:
-
-	  ```powershell
-	  secedit /configure /db C:\Windows\Security\psma-rights.sdb /cfg C:\Temp\psma-rights.inf /areas USER_RIGHTS
-	  gpupdate /target:computer /force
-	  ```
-
-After the rights are applied, validate them by running `whoami /priv` under **both** identities. The Synchronization Service account should show all five privileges as **Enabled**, and the run-as account should show `SeIncreaseQuotaPrivilege` and `SeProfileSingleProcessPrivilege` as **Enabled**.
-
-References:
-
-- [Impersonate a client after authentication](https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/impersonate-a-client-after-authentication)
-- [Adjust memory quotas for a process](https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/adjust-memory-quotas-for-a-process)
-- [Profile single process](https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/profile-single-process)
-- [Back up files and directories](https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/back-up-files-and-directories)
-- [Restore files and directories](https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/restore-files-and-directories)
-- [LoadUserProfile](https://learn.microsoft.com/en-us/windows/win32/api/userenv/nf-userenv-loaduserprofilew)
-
 ### Simplified Configuration
 
 PowerShell 7 configuration is greatly simplified:
 
 1. **Install PowerShell 7** - Use the MSI installer from the [official PowerShell releases page](https://github.com/PowerShell/PowerShell/releases)
-2. **Configure the PSMA** - Set PowerShell version to "PowerShell 7" in Connectivity parameters
-3. **No additional privileges required** - When PowerShell 7 is selected, operations with impersonation credentials automatically fall back to Windows PowerShell 5.1
-
-When PowerShell 7 is selected as the engine, the PSMA automatically falls back to Windows PowerShell 5.1 only when impersonation credentials are configured.
+2. **Configure the PSMA** - Set PowerShell version to "PowerShell 7" in Connectivity parameters and provide the path (e.g. c:\Program Files\Powershell\7\pwsh.exe)
+3. **No additional privileges required** - When PowerShell 7 is selected, scripts will be run using PowerShell 7 
+4. **Automatic PowerShell fallback** - When PowerShell 7 is selected as the engine and impersonation credentials are configured, the PSMA automatically falls back to Windows PowerShell 5.1.
 
 ### Troubleshooting PowerShell 7 Installation
 
@@ -124,7 +61,7 @@ If PowerShell 7 fails to initialize for non-impersonated operations:
 **Installation issues:**
 1. **Missing PowerShell 7**: Ensure PowerShell 7 is installed using the MSI installer from the [official releases page](https://github.com/PowerShell/PowerShell/releases). Avoid Windows Store or other package managers.
 
-2. **Missing Visual C++ Redistributables**: PowerShell 7 requires the Microsoft Visual C++ Redistributable for Visual Studio 2019 (x64). Download and install from the [Microsoft website](https://support.microsoft.com/help/2977003/the-latest-supported-visual-c-downloads).
+2. **Missing Visual C++ Redistributables**: PowerShell 7 requires the Microsoft Visual C++ Redistributable for Visual Studio 2019 (x64). Download and install from the [Microsoft website](https://download.visualstudio.microsoft.com/download/pr/40b59c73-1480-4caf-ab5b-4886f176bf71/D62841375B90782B1829483AC75695CCEF680A8F13E7DE569B992EF33C6CD14A/VC_redist.x64.exe).
 
 3. **PowerShell 7.5+ and .NET 9.0 compatibility**: For maximum compatibility, consider using PowerShell 7.4 LTS which uses .NET 8.0. Download from the [PowerShell releases page](https://github.com/PowerShell/PowerShell/releases/tag/v7.4.6).
 
