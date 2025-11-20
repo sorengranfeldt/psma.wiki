@@ -25,7 +25,13 @@ To make sure that output from Write-Verbose and similar, you should set the corr
 ```powershell
 $VerbosePreference = 'Continue'
 ```
-
+If you want to verify the credentials of the account running your scripts, you can use lines like below for outputting that information -
+```powershell
+Write-Debug ( [Environment]::UserName )
+Write-Debug ( [Environment]::UserDomainName )
+Write-Debug ( [Environment]::MachineName )
+Write-Debug ( [Security.Principal.WindowsIdentity]::GetCurrent().Name )
+```
 ***
 
 ## Missing PowerShell v3
