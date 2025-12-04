@@ -18,9 +18,9 @@ Other errors and warnings that are not caught by the MA and the logging mechanic
 ***
 
 ## Trace and debug information from your scripts
-As of version 5.5.1.1017, you can now use _Write-Debug_, _Write-Verbose_, _Write-Progress_, _Write-Warning_ and _Write-Error_ in your scripts. Information from these lines is picked up and send to the trace log.
+As of version 5.5.1.1017, you can now use `Write-Debug`, `Write-Verbose`, `Write-Progress`, `Write-Warning` and `Write-Error` in your scripts. Information from these lines is picked up and send to the trace log.
 
-To make sure that output from Write-Verbose and similar, you should set the corresponding preference to 'Continue' in the start of your scripts, i.e.
+To make sure that output from `Write-Verbose` and similar, you should set the corresponding preference to `Continue` in the start of your scripts, i.e.
 
 ```powershell
 $VerbosePreference = 'Continue'
