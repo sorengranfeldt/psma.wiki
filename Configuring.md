@@ -12,13 +12,13 @@ The MA supports two sets of credentials (both optional); one set of credentials 
 
 All scripts are executed in the security context of the FIM Synchronization Service account if you do not specify impersonation credentials. Otherwise, scripts are run under the context of the user specified in the Impersonation credentials. The account that runs the script must have the necessary permissions to read the script file location and execute PowerShell scripts.
 
-It is also recommended to specify a full path for each script. If no path is specified, then C:%SystemRoot%\System32 will be assumed (which is not desirable).
+It is also recommended to specify a full path for each script. If no path is specified, then `C:%SystemRoot%\System32` will be assumed (which is not desirable).
 
 You should have a fair amount of experience with PowerShell to write solid scripts that will work with this MA. In the download section, you'll find sample scripts to help you get started.
 
 ## Connectivity
-The Connectivity configuration now includes the option for PowerShell Engine Configuration. The default is Windows PowerShell as installed on your FIM/MIM Sync Server. 
-Optionally (per Management Agent) if you have PowerShell 7 installed on your FIM/MIM Sync Server select PowerShell 7 from the dropdown PowerShell Version list and provide the path to your PowerShell 7 installation (by default c:\Program Files\Powershell\7\pwsh.exe).
+The Connectivity configuration includes an option for PowerShell Engine Configuration. The default is Windows PowerShell as installed on your FIM/MIM Sync Server. 
+Optionally (per Management Agent) if you have PowerShell 7 installed on your FIM/MIM Synchronization Server select PowerShell 7 from the dropdown PowerShell Version list and provide the path to your PowerShell 7 installation (by default `C:\Program Files\Powershell\7\pwsh.exe`).
 
 ## Provisioning
 Provisioning to the MA can be done through traditional provisioning code or through Synchronization Rules. It’s up to the user of the MA to specify the anchor attribute value. Also, the MA support datasource constructed anchors. You can find more on specifying anchor values in import and schema documentation.
