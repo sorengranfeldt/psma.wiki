@@ -15,6 +15,9 @@ $Credentials,
 $AuxUsername,
 $AuxPassword,
 $AuxCredentials,
+$ImpersonationDomain,
+$ImpersonationUsername,
+$ImpersonationPassword,
 $ConfigurationParameter,
 $ExportType,
 $ExportPageNumber,
@@ -40,6 +43,9 @@ The export script is given the following parameters -
 * `$AuxUsername` - the auxilary username specified in the Connectivity section of the MA
 * `$AuxPassword` - the auxilary password specified in the Connectivity section of the MA (send in clear text)
 * `$AuxCredentials` - the auxilary username and auxilary password above as a PSCredential object
+* `$ImpersonationDomain` - the domain specified in the Impersonation credentials section of the MA
+* `$ImpersonationUsername` - the username specified in the Impersonation credentials section of the MA
+* `$ImpersonationPassword` - the password specified in the Impersonation credentials section of the MA (sent in clear text)
 * `$ConfigurationParameter` - a collection of key/value of values specified in Configuration parameters for the MA
 * `$ExportType` - this will be either 'Full' or 'Delta' depending on the configured Export Run Profile (this parameter is supported from build 5.5.3501 and later)
 * `$ExportPageNumber` - an integer that denotes the current page number during export operations. It begins at 0 and is suitable for executing initialization tasks exclusively needed for the first export iteration.
