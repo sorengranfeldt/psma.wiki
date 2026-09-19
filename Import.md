@@ -4,14 +4,16 @@ This import script runs once for each Run Profile that includes an import step. 
 
 To see complete implementations of import scripts and potentially discover tips and tricks, you should download some of the sample scripts. You may also find useful information in the FAQ section
 
-The import script takes twelve parameters -
+The import script takes fifteen parameters -
 * `$Username` - the username specified in the Connectivity section of the MA
 * `$Password` - the password specified in the Connectivity section of the MA (send in clear text)
 * `$Credentials` - the username and password above as a PSCredential object
-* `$Username` - the username specified in the Connectivity section of the MA
 * `$AuxUsername` - the auxilary username specified in the Connectivity section of the MA
 * `$AuxPassword` - the auxilary password specified in the Connectivity section of the MA (send in clear text)
 * `$AuxCredentials` - the auxilary username and auxilary password above as a PSCredential object
+* `$ImpersonationDomain` - the domain specified in the Impersonation credentials section of the MA
+* `$ImpersonationUsername` - the username specified in the Impersonation credentials section of the MA
+* `$ImpersonationPassword` - the password specified in the Impersonation credentials section of the MA (sent in clear text)
 * `$ConfigurationParameter` - a collection of key/value of values specified in Configuration parameters for the MA
   * Each value should be on a seperate line and key and value seperated by a comma or equal sign, i.e.
     * Environment=PROD
@@ -34,6 +36,10 @@ PARAM
   $AuxUsername,
   $AuxPassword,
   $AuxCredentials,
+  $ImpersonationDomain,
+  $ImpersonationUsername,
+  $ImpersonationPassword,
+  $ConfigurationParameter,
   $OperationType,
   $UsePagedImport,
   $PageSize,
