@@ -13,6 +13,10 @@ param
  $AuxUsername,
  $AuxPassword,
  $AuxCredentials,
+ $ImpersonationDomain,
+ $ImpersonationUsername,
+ $ImpersonationPassword,
+ $ConfigurationParameter,
  $Action, # will be set to either 'Set' or 'Change'
  $OldPassword,
  $NewPassword,
