@@ -13,6 +13,9 @@ param
 	$AuxUsername,
 	$AuxPassword,
 	$AuxCredentials,
+	$ImpersonationDomain,
+	$ImpersonationUsername,
+	$ImpersonationPassword,
 	$ConfigurationParameter
 )
 $obj = New-Object -Type PSCustomObject
