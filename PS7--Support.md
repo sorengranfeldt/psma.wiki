@@ -41,6 +41,25 @@ PowerShell 7 configuration is greatly simplified:
 2. **Configure the PSMA** - Set PowerShell version to "PowerShell 7" in Connectivity parameters and provide the path (e.g. c:\Program Files\Powershell\7\pwsh.exe)
 3. **No additional privileges required** - When PowerShell 7 is selected, scripts will be run using PowerShell 7.
 
+### Use Windows PowerShell 5.1 for Export (Per-Connector Override)
+
+A connector's **PowerShell Version** setting normally applies to import, export, schema and password operations alike. A separate Global Parameter, **Use Windows PowerShell 5.1 for Export**, lets you override this for export only -
+
+- **Off by default**
+- When ticked, **export** operations always use the in-host Windows PowerShell 5.1 engine, regardless of the connector's selected PowerShell Version
+- **Import, schema and password management** operations continue to use the connector's selected PowerShell Version unchanged
+
+This is most useful when a connector's import script needs PowerShell 7 features (`ForEach-Object -Parallel`, modern cmdlets), but the export script doesn't. Under the Microsoft Entra provisioning agent's ECMA Connector Host (ECMA2Host), `pwsh.exe` is spawned fresh per export operation, so the PowerShell 7 CLR cold-start cost is paid on every event. Falling back to Windows PowerShell 5.1 for export alone avoids this repeatedly:
+
+- **Measured across five production connectors: 1.3× to 3.5× faster end-to-end per account, saving roughly 2–11 seconds per export cycle**
+- Largest savings on connectors whose per-account work is a single lightweight API call (SOAP, REST) — almost all the PowerShell 7 time there was startup overhead
+- Smaller but consistent savings on connectors with heavier per-account work (multi-step lookups, SMB file I/O), since only the startup overhead is eliminated
+- Less impactful for FIM/MIM Synchronization Service runs, where the engine starts once per run step rather than once per event
+
+**Enable this when:**
+- The import script needs PowerShell 7 **and**
+- The export script uses no PowerShell 7-only syntax (see Script Compatibility Warning above) — verify before enabling
+
 ### Troubleshooting PowerShell 7 Installation
 
 If PowerShell 7 fails to initialize for non-impersonated operations:
