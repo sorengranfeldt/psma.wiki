@@ -1,5 +1,9 @@
 This script is run once for each export step in a Run Profile with an Export step. All pending exports are put in the pipeline and that pipeline is passed to the export script. Depending on the batch size for the Run Profile, your export script may get called multiple times on every export run.
 
+## Choosing the PowerShell engine for export
+
+By default, export operations run under the connector's selected **PowerShell Version** (Windows PowerShell 5.1 or PowerShell 7). If you need PowerShell 7 for import but want export to use Windows PowerShell 5.1 instead (e.g. for the per-event startup performance saving under ECMA2Host), see [Use Windows PowerShell 5.1 for Export](PS7--Support#use-windows-powershell-51-for-export-per-connector-override) on the PS7 Support page.
+
 The export script should be able to handle one or more objects sent in the pipeline and the recommended template for the export script is -
 
 ```powershell
