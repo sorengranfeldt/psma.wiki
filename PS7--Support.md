@@ -46,10 +46,10 @@ PowerShell 7 configuration is greatly simplified:
 A connector's **PowerShell Version** setting normally applies to import, export, schema and password operations alike. A separate Global Parameter, **Use Windows PowerShell 5.1 for Export**, lets you override this for export only -
 
 - **Off by default**
-- When ticked, **export** operations always use the in-host Windows PowerShell 5.1 engine, regardless of the connector's selected PowerShell Version
+- When ticked, **export** operations always spawn `powershell.exe` (Windows PowerShell 5.1) instead of `pwsh.exe`, regardless of the connector's selected PowerShell Version
 - **Import, schema and password management** operations continue to use the connector's selected PowerShell Version unchanged
 
-This is most useful when a connector's import script needs PowerShell 7 features (`ForEach-Object -Parallel`, modern cmdlets), but the export script doesn't. Under the Microsoft Entra provisioning agent's ECMA Connector Host (ECMA2Host), `pwsh.exe` is spawned fresh per export operation, so the PowerShell 7 CLR cold-start cost is paid on every event. Falling back to Windows PowerShell 5.1 for export alone avoids this repeatedly:
+This is most useful when a connector's import script needs PowerShell 7 features (`ForEach-Object -Parallel`, modern cmdlets), but the export script doesn't. Both engines run as a separate spawned process, but under the Microsoft Entra provisioning agent's ECMA Connector Host (ECMA2Host), a fresh process is spawned per export operation, so `pwsh.exe`'s CLR cold-start cost is paid on every event. `powershell.exe` starts noticeably faster since .NET Framework is already resident on Windows, so switching export alone to Windows PowerShell 5.1 avoids repeatedly paying that cost:
 
 - **Measured across five production connectors: 1.3× to 3.5× faster end-to-end per account, saving roughly 2–11 seconds per export cycle**
 - Largest savings on connectors whose per-account work is a single lightweight API call (SOAP, REST) — almost all the PowerShell 7 time there was startup overhead
