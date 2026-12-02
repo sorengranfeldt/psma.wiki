@@ -39,7 +39,7 @@ Write-Debug ( [Security.Principal.WindowsIdentity]::GetCurrent().Name )
 ***
 
 ## Missing Windows PowerShell 5.1
-Version 6.x of the MA requires Windows PowerShell 5.1 (`powershell.exe`) on the server, also when PowerShell 7 is selected (see [Installing](Installing#system-requirements)). If you use PowerShell 7, see [PowerShell 7 Support](PS7--Support#troubleshooting-powershell-7).
+Version 6.x of the MA requires Windows PowerShell 5.1 (`powershell.exe`) on the server, also when PowerShell 7 is selected (see [Installing](Installing#supported-platforms)). If you use PowerShell 7, see [PowerShell 7 Support](PS7--Support#troubleshooting-powershell-7).
 
 ***
 
@@ -56,17 +56,19 @@ You can send PSMA script output as Events to the Windows Event Log. See [this ex
 ## Problem: Wrong or missing PowerShell Execution Policy
 Make sure that the FIM/MIM Synchronization Service service account (or the impersonation account, if configured) is able to execute scripts on the server. A hint for doing this is trying to start a PowerShell prompt using RunAs as the service account and make sure that the PowerShell scripts can be executed as that user / in that security context. Also, verify that the PowerShell Script Execution Policy has been configured correctly (see more about using the [Set-ExecutionPolicy Cmdlet here](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/set-executionpolicy)).
 
-Please note that the execution policy only applies when Windows PowerShell 5.1 is used; PowerShell 7 (`pwsh.exe`) is started by the MA with `-ExecutionPolicy Bypass`. If you have selected PowerShell 7 and ticked 'Use Windows PowerShell 5.1 for Export', the execution policy applies to the export script only.
+The MA starts PowerShell 7 (`pwsh.exe`) with `-ExecutionPolicy Bypass`, so normally the execution policy only matters for Windows PowerShell 5.1. If you have selected PowerShell 7 and ticked 'Use Windows PowerShell 5.1 for Export', it matters for the export script only. Two exceptions:
+* An execution policy set through Group Policy always takes precedence, also over `-ExecutionPolicy Bypass`, so it applies to PowerShell 7 as well.
+* Windows PowerShell 5.1 and PowerShell 7 store their execution policy separately. Setting it with `Set-ExecutionPolicy` in one does not change the other.
 
 ***
 
 ## Problem: Process fails to start with impersonation (exit code C0000142)
-If impersonation is configured and the trace log shows that the PowerShell process exited with exit code `C0000142`, the impersonation account could not initialize the process. Verify the impersonation domain, username and password, make sure you are running the latest version of the MA, and see [PowerShell 7 on Windows Server](PS7--on-Windows-Server#impersonation).
+If impersonation is configured and the trace log shows that the PowerShell process exited with exit code `C0000142`, the impersonation account could not initialize the process. Verify the impersonation domain, username and password, and make sure you are running the latest version of the MA. See [Configuring](Configuring#security-context-and-credentials) for how the MA starts the process with impersonation.
 
 ***
 
 ## Problem: Unblocking the DLL
-Since the Management Agent is a DLL downloaded from the internet, it may become blocked (Blocked File Protection Control). Unblock the downloaded zip file before extracting it (right-click > Properties > Unblock, or use `Unblock-File`). You can read more about this [here](http://blog.goverco.com/2011/08/annoying-little-feature-got-me.html).
+Since the Management Agent is a DLL downloaded from the internet, it may become blocked (Blocked File Protection Control). Unblock the downloaded zip file before extracting it (right-click > Properties > Unblock, or use `Unblock-File`). You can read more about this [here](http://web.archive.org/web/20251110045538/http://blog.goverco.com/2011/08/annoying-little-feature-got-me.html).
 
 ***
 

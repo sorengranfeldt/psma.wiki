@@ -25,8 +25,9 @@ Check the [Release notes](Release-notes) to see if a release requires any reconf
 ## Installing under ECMA2Host (Microsoft Entra provisioning agent)
 When used with the ECMA Connector Host, copy `Granfeldt.PowerShell.ManagementAgent.dll` to the extensions folder of the ECMA Connector Host and configure the connector in the ECMA2Host configuration wizard. Please refer to Microsoft's documentation for the ECMA Connector Host for details. See [PowerShell 7 Support](PS7--Support) for performance considerations under ECMA2Host.
 
-## System Requirements
-* Microsoft Identity Manager 2016, or Forefront Identity Manager 2010 R2 Service Pack 1 or later (build 4.1.3508 or later), or the ECMA Connector Host of the Microsoft Entra provisioning agent
-* .NET Framework 4.8.1 (version 6.x of the MA is built for .NET Framework 4.8.1, so the server's Windows version must support .NET Framework 4.8.1)
-* Windows PowerShell 5.1
-* PowerShell 7 (optional) - see [PowerShell 7 Support](PS7--Support)
+## Supported platforms
+* **Host**: Microsoft Identity Manager 2016, Forefront Identity Manager 2010 R2 SP1 or later (build 4.1.3508 or later), or the ECMA Connector Host of the Microsoft Entra provisioning agent.
+* **Windows Server 2022 or later.** Version 6.x of the MA is built for .NET Framework 4.8.1, which is available for Windows Server 2022 (as a separate install) and Windows Server 2025 (included). .NET Framework 4.8.1 cannot be installed on Windows Server 2019, 2016 or 2012 R2, so version 6.x is not supported there (see [issue #41](https://github.com/sorengranfeldt/psma/issues/41)). See Microsoft's [.NET Framework system requirements](https://learn.microsoft.com/en-us/dotnet/framework/get-started/system-requirements).
+* **.NET Framework 4.8.1** must be installed (it is already included in Windows Server 2025).
+* **Windows PowerShell 5.1** - also required when the MA is set to use PowerShell 7.
+* **PowerShell 7** (optional) - a currently supported release, preferably the latest LTS release. PowerShell 7 itself supports all the Windows Server versions above, so the .NET Framework requirement is what limits the Windows Server version. See [PowerShell 7 Support](PS7--Support).

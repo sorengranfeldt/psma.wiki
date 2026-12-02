@@ -14,7 +14,6 @@ However, if you do wish to purchase support, contact me for more information at 
 * [Export script](Export)
 * [Password Management script](PasswordManagement)
 * [PowerShell 7 Support](PS7--Support)
-* [PowerShell 7 on Windows Server](PS7--on-Windows-Server)
 * [Troubleshooting the MA](Troubleshooting)
 * [Logging](Logging)
 * [FAQ](FAQ)

@@ -91,7 +91,7 @@ Each anchor and attribute NoteProperty is of type SchemaAttribute (from FIM/MIM)
 
 Note that the anchor attribute is listed under both `Anchors` and `Attributes`.
 
-Below is a sample output of a $Schema object with a person objectclass/type -
+Below is a sample `$Schema` object (shown as XML) for a schema with a `person` object type that has the anchor `UserName` and the attributes `FirstName`, `LastName` and `Department` -
 ```xml
 <?xml version="1.0"?>
 <Object Type="System.Management.Automation.PSCustomObject">

@@ -2,6 +2,14 @@ This script is called on password changes and sets received from Password Change
 
 The password change script is called once for each user that changes or has their password reset. If the password change/set is unsuccessful, the script should throw an error, i.e. `throw "Failed"`. The error is returned to the Synchronization Service and written to the trace log (and to the Application Event Log, if event logging is enabled - see [Logging](Logging)).
 
+## Enabling password management
+The script is only called if password synchronization is set up in the Synchronization Service:
+1. Install and configure the Password Change Notification Service (PCNS) on your domain controllers, with the Synchronization Service server as target.
+2. In the Synchronization Service Manager, enable password synchronization (Tools > Options) and enable password synchronization on the Active Directory MA that receives the notifications.
+3. In the properties of the PowerShell MA, go to **Configure Extensions** and tick **Enable password management**.
+
+See Microsoft's documentation for [MIM 2016 password management](https://learn.microsoft.com/en-us/microsoft-identity-manager/infrastructure/mim2016-password-management) and [deploying PCNS](https://learn.microsoft.com/en-us/microsoft-identity-manager/deploying-mim-password-change-notification-service-on-domain-controller) for details.
+
 Below is a sample of a script that is called for password changes and sets -
 
 ```powershell
@@ -49,7 +57,7 @@ END
 > *WARNING* - never write passwords to log files or the trace log, not even when testing.
 
 ## The object in the pipeline
-As of version 6.0.1050.2025, the `$_` object passed in the pipeline for this script is a simple PSCustomObject (in earlier versions, it was an object of type [CSEntry](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/forefront-2010/ms695419(v=vs.100))). Scripts written for earlier versions that use `$_["attributename"].Value` must be changed to use `$_.attributename`.
+As of version 6.0.1050.2025, the `$_` object passed in the pipeline for this script is a simple PSCustomObject (in earlier versions, it was an object of type `CSEntry`). Scripts written for earlier versions that use `$_["attributename"].Value` must be changed to use `$_.attributename`.
 
 The object has the following properties -
 * `[DN]` - the DN of the object

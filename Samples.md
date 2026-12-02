@@ -1,4 +1,4 @@
-This MA has had more than 3.500 downloads throughout the years of its existence. We have managed to collect a few sample scripts; you can find them attached to some of the (older) releases in [the release section](https://github.com/sorengranfeldt/psma/releases) and in the references below.
+Over the years, users of this MA have shared a number of sample scripts. We have managed to collect a few sample scripts; you can find them attached to some of the (older) releases in [the release section](https://github.com/sorengranfeldt/psma/releases) and in the references below.
 
 The author did a presentation on the FIM Team User Group meeting back in July 2013 - [watch it on YouTube](https://www.youtube.com/watch?v=28jKaLbnTa8).
 
@@ -38,8 +38,8 @@ Below you'll find other references where this MA is mentioned and used -
 * Kent Nordstrom - [Using PowerShell MA to replace ECMA 1.0 used for ODBC](https://konab.com/using-powershell-ma-to-replace-ecma-1-0-used-for-odbc/)
 * Kent Nordstrom - [Microsoft Forefront Identity Manager 2010 R2 Handbook](https://books.google.dk/books?id=7yr2SQ_9T5wC&pg=PA277&lpg=PA277&dq=powershell+ma+soren+granfeldt&source=bl&ots=zQNKo9LWIk&sig=QQt1e31EBPZ8UN-rLOtz42_lUqc&hl=da&sa=X&redir_esc=y#v=onepage&q=powershell%20ma%20soren%20granfeldt&f=false)
 * Axel Bøg Andersen - [Get-SQLData](http://poweraxl.blogspot.dk/2011/10/get-sqldata.html)
-* Remi Vandemir - [Import pictures into FIM portal](http://www.iamblogg.com/import-pictures-into-fim-portal/)
-* Ross Curie/FIMSpecialist - [PowerShell Management Agent by Søren Granfeldt](http://www.fimspecialist.com/fim-resources/tools/powershell-management-agent-by-soren-granfeldt/)
-* Rambling Tech - [Provisioning Exchange 2010/2013 accounts using FIM 2010](http://www.ramblingtech.com/provisioning-exchange-20102013-accounts-using-fim-2010/)
+* Remi Vandemir - [Import pictures into FIM portal](http://web.archive.org/web/20220519143624/http://www.iamblogg.com/import-pictures-into-fim-portal/)
+* Ross Curie/FIMSpecialist - [PowerShell Management Agent by Søren Granfeldt](http://web.archive.org/web/20260510225232/https://fimspecialist.com/fim-resources/tools/powershell-management-agent-by-soren-granfeldt/)
+* Rambling Tech - [Provisioning Exchange 2010/2013 accounts using FIM 2010](http://web.archive.org/web/20160812160109/http://www.ramblingtech.com:80/provisioning-exchange-20102013-accounts-using-fim-2010)
 
 > *IMPORTANT* - if you have scripts that you want to share, please send me an email and I'll get them to the download section. Also, if you have some documentation or more information for the scripts that would be more than welcome

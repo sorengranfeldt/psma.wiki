@@ -66,7 +66,7 @@ END
 Besides the attribute values, the hash table returned for each object can contain the following control attributes. Control attributes are not case-sensitive and they cannot exist in the schema -
 
 * `[ObjectClass]` (or `objectClass`) - **required**. The object type of the object; this must match an object type defined in the [schema](Schema).
-* `[DN]` - value in this will be used as DN. This will appear in Connector Space searches and if you have reference attributes, you must also specify this value for reference objects/values. If you do not specify a DN, the MA will use the anchor value as the DN. Even if you specify a DN, you must also return a value for the anchor attribute.
+* `[DN]` - value in this will be used as DN. This will appear in Connector Space searches and if you have reference attributes, you must also specify this value for reference objects/values. If you do not specify a DN, the MA uses the anchor value (converted to a string) as the DN. Even if you specify a DN, you must also return a value for the anchor attribute. If the anchor is of type Binary (e.g. an objectGUID as a byte array), always specify a DN; otherwise every object gets the DN `System.Byte[]`.
 * `[ChangeType]` (or `changeType`) - only used for delta imports to return deleted objects (see [Delta deletes](#delta-deletes)).
 * `[ErrorName]` - if specified on an import object, this is the message that appears in the Synchronization Service Manager. It is recommended to keep this message short, i.e. 'read-error' or 'script-error'.
 * `[ErrorDetail]` - if specified, the text here can be found in the details of the error message dialog in the Synchronization Manager.
@@ -107,7 +107,7 @@ The MA also handles the following situations -
 * If the anchor value is missing, the object is imported with the error 'missing-anchor-value'.
 * Attributes that are not defined in the schema for the object type are skipped (an error is written to the trace log).
 * Attributes with a `$null` value are skipped.
-* For multi-valued attributes, you can return either a single value or an array of values.
+* For multi-valued attributes, you can return either a single value or an array of values (e.g. `@('a','b')`). Return an array, not a list or other collection type (e.g. `[System.Collections.Generic.List[string]]`), as these are treated as a single value. Use `.ToArray()` or `@(...)` to convert.
 
 ## Errors in the import script
 If the import script throws a terminating error (i.e. `throw`, a parse error or an error with `-ErrorAction Stop`), the run is stopped. As of version 6.1.0604.2026, non-terminating errors (i.e. `Write-Error` or a cmdlet that writes an error and continues) are written to the trace log only and do NOT stop the run; all objects returned by the script are still imported. If you want an error to stop the run, use `throw`.

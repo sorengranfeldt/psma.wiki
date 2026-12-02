@@ -35,7 +35,7 @@ See [PowerShell 7 Support](PS7--Support) for more information on selecting the P
 * **Use paged import** - tick this if your import script supports [paged imports](Import#paged-imports) (default off).
 * **Password Management Script** - full path of the [password management script](PasswordManagement) (must exist, even if password management is not used).
 * **Export simple objects** - if ticked (default), objects are passed to the export script as PSCustomObjects; otherwise as (deserialized) CSEntryChange objects. See [Export](Export#simple-or-complex-export-objects).
-* **Use Windows PowerShell 5.1 for Export** - run export on Windows PowerShell 5.1 even if the connector's PowerShell Version is PowerShell 7 (default off). See [PowerShell 7 Support](PS7--Support#use-windows-powershell-51-for-export-per-connector-override).
+* **Use Windows PowerShell 5.1 for Export** - run export on Windows PowerShell 5.1 even if the connector's PowerShell Version is PowerShell 7 (default off). See [PowerShell 7 Support](PS7--Support#use-windows-powershell-51-for-export).
 
 ## Security context and credentials
 The MA supports three sets of credentials (all optional) -
@@ -47,7 +47,7 @@ This provides you with some nice options for mixing and matching credentials to 
 All scripts are executed in the security context of the FIM/MIM Synchronization Service account (or the ECMA2Host service account) if you do not specify impersonation credentials. If both an impersonation username and password are specified, the PowerShell process is started as the specified user. Impersonation is supported for both Windows PowerShell 5.1 and PowerShell 7 (as of version 6.0.1050.2025). Please note -
 * If the impersonation domain is left empty, the account is treated as a local account. For a local account, you can also specify the computer name as domain.
 * The user profile of the impersonation account is loaded when the process is started.
-* The MA grants the impersonation account access to the service's window station and desktop, so that the PowerShell process can start from the service context.
+* The MA grants the impersonation account access to the window station and desktop of the service's session. Without this, a process started from a Windows service under other credentials fails to initialize (exit code `C0000142` / STATUS_DLL_INIT_FAILED - see [Troubleshooting](Troubleshooting#problem-process-fails-to-start-with-impersonation-exit-code-c0000142)).
 * The account that runs the scripts must have the necessary permissions to read the script file location and execute PowerShell scripts (see [Troubleshooting](Troubleshooting#problem-wrong-or-missing-powershell-execution-policy)).
 
 ## Provisioning
