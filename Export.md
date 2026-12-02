@@ -7,18 +7,7 @@ The MA exports whole objects ('object replace') and supports full exports. It do
 By default, the export script runs on the PowerShell Version selected for the MA. If the MA uses PowerShell 7 but the export script does not need it, you can run export on Windows PowerShell 5.1 instead, which is faster under ECMA2Host (see [Use Windows PowerShell 5.1 for Export](PS7--Support#use-windows-powershell-51-for-export)).
 
 ## Parameters
-The export script receives these parameters:
-
-* `$Username` - the username specified in the Connectivity section of the MA
-* `$Password` - the password specified in the Connectivity section of the MA (in clear text)
-* `$Credentials` - the username and password above as a PSCredential object (`$null` if the username or password is empty)
-* `$AuxUsername` - the auxiliary username specified in the Connectivity section of the MA
-* `$AuxPassword` - the auxiliary password specified in the Connectivity section of the MA (in clear text)
-* `$AuxCredentials` - the auxiliary username and password above as a PSCredential object (`$null` if the username or password is empty)
-* `$ImpersonationDomain` - the domain specified in the impersonation section of the MA
-* `$ImpersonationUsername` - the username specified in the impersonation section of the MA
-* `$ImpersonationPassword` - the password specified in the impersonation section of the MA (in clear text)
-* `$ConfigurationParameter` - the key/value pairs specified in Configuration parameters (see [Configuring](Configuring#connectivity-parameters))
+The export script receives the [parameters passed to all scripts](Script-parameters#parameters-passed-to-all-scripts) (credentials and configuration parameters), and these:
 * `$ExportType` - `Full` or `Delta`, depending on the type of export in the Run Profile
 * `$ExportPageNumber` - the number of the current call (batch) within the run step. It is **1** on the first call and increases by one for each following call, so you can use it for tasks that should only run once (`if ($ExportPageNumber -eq 1) { ... }`).
 * `$Schema` - a PSCustomObject that describes the schema of the MA (see [Schema](Schema#using-the-schema-in-your-scripts-the-schema-parameter))

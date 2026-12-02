@@ -7,17 +7,7 @@ The script runs once for each import run step (or several times, if you use [pag
 You may also find useful tips in the [FAQ](FAQ) and the [Samples](Samples).
 
 ## Parameters
-The import script receives fifteen parameters:
-* `$Username` - the username specified in the Connectivity section of the MA
-* `$Password` - the password specified in the Connectivity section of the MA (in clear text)
-* `$Credentials` - the username and password above as a PSCredential object (`$null` if the username or password is empty)
-* `$AuxUsername` - the auxiliary username specified in the Connectivity section of the MA
-* `$AuxPassword` - the auxiliary password specified in the Connectivity section of the MA (in clear text)
-* `$AuxCredentials` - the auxiliary username and password above as a PSCredential object (`$null` if the username or password is empty)
-* `$ImpersonationDomain` - the domain specified in the impersonation section of the MA
-* `$ImpersonationUsername` - the username specified in the impersonation section of the MA
-* `$ImpersonationPassword` - the password specified in the impersonation section of the MA (in clear text)
-* `$ConfigurationParameter` - the key/value pairs specified in Configuration parameters (see [Configuring](Configuring#connectivity-parameters)). Read a value like this: `$ConfigurationParameter['Environment']`
+The import script receives the [parameters passed to all scripts](Script-parameters#parameters-passed-to-all-scripts) (credentials and configuration parameters), and these:
 * `$OperationType` - `Full` or `Delta`, depending on the type of import in the Run Profile
 * `$UsePagedImport` - `$true` if 'Use paged import' is ticked
 * `$PageSize` - the maximum number of objects to return per call in a paged import (the page size of the Run Profile)
@@ -103,6 +93,19 @@ The MA also handles these situations:
 * Attributes that are not defined in the schema for the object type are skipped, and an error is written to the trace log.
 * Attributes with a `$null` value are skipped.
 * For a multi-valued attribute, you can return a single value or an array (e.g. `@('a','b')`). Do not return a list or other collection type (e.g. `[System.Collections.Generic.List[string]]`), as it is treated as a single value. Use `.ToArray()` or `@(...)` to convert it.
+
+## Attribute types
+Return values of a type that matches the attribute type in the schema:
+
+| Schema type | PowerShell value | Example |
+|---|---|---|
+| String | `[string]` | `$obj.displayName = "Luke Skywalker"` |
+| Integer | `[long]` (Int64) - cast to be safe | `$obj.employeeId = [long]$row.EmployeeId` |
+| Boolean | `[bool]` | `$obj.isEnabled = $true` |
+| Binary | `[byte[]]` | `$obj.objectGuid = $user.ObjectGUID.ToByteArray()` |
+| Reference | the DN (as a string) of the referenced object, as it is imported by this MA | `$obj.manager = "CN=Boss,OU=Users,DC=domain,DC=com"` |
+
+The export script receives values of the same types.
 
 ## Errors in the import script
 If the import script throws a terminating error (e.g. `throw`, a parse error or an error with `-ErrorAction Stop`), the run stops. Non-terminating errors (e.g. `Write-Error`, or a cmdlet that writes an error and continues) are only written to the trace log and do **not** stop the run; all objects returned by the script are still imported. If an error should stop the run, use `throw`.

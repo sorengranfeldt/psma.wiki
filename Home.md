@@ -4,16 +4,24 @@ You write the scripts that define the schema, import objects, export changes and
 
 > *NOTE* - the MA is free, but free support is not available. Please post questions in the community forums (e.g. Microsoft Q&A for Microsoft Identity Manager), where other users of the MA, and occasionally I, can help. Report bugs as [issues on GitHub](https://github.com/sorengranfeldt/psma/issues). If you want to buy support, contact me at soren@granfeldt.dk.
 
+New to the MA? Start with [Getting started](Getting-started), which walks you through a complete MA that reads and writes a CSV file.
+
+**Getting started**
+* [Getting started](Getting-started)
 * [Installing the MA](Installing)
 * [Configuring the MA](Configuring)
+
+**Writing scripts**
 * [Schema script](Schema)
 * [Import script](Import)
 * [Export script](Export)
-* [Password Management script](PasswordManagement)
-* [PowerShell 7 Support](PS7--Support)
-* [Troubleshooting the MA](Troubleshooting)
+* [Password management script](PasswordManagement)
+* [Script parameters](Script-parameters)
+* [PowerShell 7 support](PS7--Support)
+
+**Help**
+* [Troubleshooting](Troubleshooting)
 * [Logging](Logging)
 * [FAQ](FAQ)
 * [Samples](Samples)
-* [Sample: Home Directory management](HomeDirectory-management)
 * [Release notes](Release-notes)

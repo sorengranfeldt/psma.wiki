@@ -58,7 +58,7 @@ If the password could not be set or changed, the script must throw an error (e.g
 > *WARNING* - never write passwords to a log or the trace log, not even when testing.
 
 ## Parameters
-Besides the credential and configuration parameters that all scripts receive, the password management script receives:
+Besides the [parameters passed to all scripts](Script-parameters#parameters-passed-to-all-scripts), the password management script receives:
 * `$Action` - `Set` for a password reset, `Change` for a password change
 * `$OldPassword` - the old password (only for `Change`; empty for `Set`)
 * `$NewPassword` - the new password

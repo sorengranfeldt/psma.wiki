@@ -52,6 +52,11 @@ Without impersonation credentials, all scripts run as the FIM/MIM Synchronizatio
 * The MA grants the impersonation account access to the window station and desktop of the service's session. Without this, a process started from a Windows service under other credentials fails to initialize (exit code `C0000142` / STATUS_DLL_INIT_FAILED - see [Troubleshooting](Troubleshooting#problem-process-fails-to-start-with-impersonation-exit-code-c0000142)).
 * The account that runs the scripts must be able to read the script files and run PowerShell scripts (see [Troubleshooting](Troubleshooting#problem-wrong-or-missing-powershell-execution-policy)).
 
+## Security considerations
+* Passwords from the Connectivity page are passed to the scripts in clear text. Never write them to a log, the trace log or the pipeline.
+* The scripts run as the service account or the impersonation account. Anyone who can change the script files can run code as that account, so only give administrators write access to the script folder.
+* Give the account that runs the scripts only the permissions that the scripts need in the connected system.
+
 ## Provisioning
 You can provision to the MA with provisioning code or with synchronization rules. You must provide the anchor value yourself, unless the connected system creates it (see [Returning constructed anchors](Export#returning-constructed-anchors)). See also [Import](Import) and [Schema](Schema).
 

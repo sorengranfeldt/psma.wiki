@@ -4,7 +4,7 @@ The schema script must return one object (a PSCustomObject) for each object type
 * an `objectClass` property, whose value is the name of the object type, and
 * exactly one anchor attribute, marked with the prefix `Anchor-`.
 
-Below is a sample schema script that defines the object type `user`:
+Below is a sample schema script that defines the object type `user`. The schema script receives the [parameters passed to all scripts](Script-parameters#parameters-passed-to-all-scripts):
 
 ```powershell
 param
