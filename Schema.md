@@ -1,8 +1,10 @@
-You can define the exact schema needed for your Management Agent (MA). The schema script is typically determined by the data source or system that the scripts communicate with. Therefore, it's up to the user of this MA to define the schema (and anchor value) by creating a schema definition script.
+The schema script defines the object types and attributes of the MA. The schema usually follows the connected system that your scripts work with, so you define it yourself, including the anchor attribute of each object type.
 
-The MA expects the schema script to return at least one object (PSCustomObject) per object type (object class) that you want to support with the MA. The object returned must include a value for ‘objectClass’ and at least one anchor attribute specified with the prefix `Anchor-`, indicating it as an anchor attribute (the prefix text will be automatically removed from the attribute name upon schema discovery).
+The schema script must return one object (a PSCustomObject) for each object type that the MA should support. Each object must have:
+* an `objectClass` property, whose value is the name of the object type, and
+* exactly one anchor attribute, marked with the prefix `Anchor-`.
 
-Below is a sample schema script that defines a 'user' object type / object class -
+Below is a sample schema script that defines the object type `user`:
 
 ```powershell
 param
@@ -36,62 +38,65 @@ $obj | Add-Member -Type NoteProperty -Name "MyMultiValue|String[]" -Value ("S1",
 $obj
 ```
 
-If the property is an anchor attribute, it must be prefixed with the text `Anchor-` (the prefix is not case-sensitive, so `anchor-` works as well). Exactly one anchor must be specified per object type. An anchor cannot be of type Reference or Boolean.
+You can write the same thing more compactly:
 
-You can mark an attribute for ImportOnly or ExportOnly by prefixing the attribute name with the text `ImportOnly-` or `ExportOnly-` (not case-sensitive), i.e. as shown in the sample above for the ObjectSID and the Password attributes (the prefix text will be automatically removed from the attribute name upon schema discovery). These prefixes cannot be combined and they cannot be used for the attribute marked as anchor. These prefixes are supported from version 5.6.4.2022 and later.
+```powershell
+[PSCustomObject]@{
+  "Anchor-Id|String" = ""
+  "objectClass|String" = "user"
+  "AccountName|String" = ""
+  "DisplayName|String" = ""
+  "MemberOf|Reference[]" = ""
+}
+```
 
-The `objectClass` property name is not case-sensitive either, i.e. `objectclass|string` works.
+Only the property names matter; the MA does not use the values.
 
-As can be seen from the sample above, the name of each property of the object returned must be on the form `<name>|<type>`, i.e. `AccountName|String`. Supported types are (not case-sensitive) -
+## Property names
+The name of each property must be in the form `<name>|<type>`, e.g. `AccountName|String`. The supported types are:
 * String
 * Integer
 * Boolean
 * Binary
 * Reference
 
-> *NOTE* - if the type is not one of the types above (i.e. a typo like `Strng`), the attribute is silently created as type String. Check the trace log (see [Logging](Logging)) to see how each attribute was interpreted.
+For a multi-valued attribute, add `[]` after the type, e.g. `MemberOf|Reference[]`. An attribute of type Boolean cannot be multi-valued (a restriction of the FIM/MIM synchronization engine).
 
-If the property is multi-valued, the type should be followed by brackets ‘[]’, i.e. `MemberOf|Reference[]`. Please note that an attribute of type Boolean cannot be multi-valued (this is a restriction of the FIM/MIM Synchronization Engine).
+> *NOTE* - if the type is not one of the types above (e.g. a typo like `Strng`), the attribute is created as type String without any warning. Check the trace log (see [Logging](Logging)) to see how each attribute was interpreted.
 
-The values of the properties in the schema object are not used; only the property names matter.
+Type names, prefixes and the `objectClass` property name are not case-sensitive, so `anchor-id|string` and `objectclass|string` work too.
 
-Below you'll find what some may consider a simpler sample version of a schema script -
+## Prefixes
+* `Anchor-` marks the anchor attribute. Each object type must have exactly one anchor, and it cannot be of type Reference or Boolean.
+* `ImportOnly-` and `ExportOnly-` mark an attribute as import-only or export-only, as shown for `ObjectSID` and `Password` in the sample above. You cannot combine the two prefixes, and you cannot use them on the anchor attribute.
 
-```powershell
-new-object -typename psobject -prop @{
- "anchor-id|string" = ""
- "objectclass|string" = "user"
- "username|string" = ""
- "userobjectsid|string" = ""
- "userdescription|string" = ""
-}
-```
-## Using the schema (the $Schema parameter)
-The Import and Export scripts receive a parameter named `$Schema` that has a PSCustomObject describing the schema (the Schema and Password Management scripts do not receive this parameter). You can use this object in your scripts to make them more generic. The schema object is made up of nested PSCustomObjects and follows this structure (depending on your schema) -
+The MA removes the prefix from the attribute name, so `Anchor-Id` becomes the attribute `Id`.
 
-* The root object will have one or more NoteProperties with name like the available objectclasses/types, i.e. person
+## Refreshing the schema
+If you change the schema script later, run 'Refresh Schema' on the MA in the Synchronization Service Manager.
 
-And under each of the above objectclass property is a PSCustomObject with these NoteProperties -
+## Using the schema in your scripts (the $Schema parameter)
+The import and export scripts receive a `$Schema` parameter with a PSCustomObject that describes the schema. You can use it to make your scripts more generic. The schema and password management scripts do not receive it.
 
-* `ObjectType` - a string with the name of the object type
-* `PossibleDNComponentsForProvisioning` - a list of elements for building DN's
-* `Anchors` - a PSCustomObject with a NoteProperty for each anchors available for that particular objectclass
-* `Attributes` - a PSCustomObject with a NoteProperty for each attribute available for that particular objectclass
+The root object has one property for each object type (e.g. `person`). Each of these is a PSCustomObject with the following properties:
 
-Each anchor and attribute NoteProperty is of type SchemaAttribute (from FIM/MIM) and has the following information -
+* `ObjectType` - the name of the object type
+* `PossibleDNComponentsForProvisioning` - a list of components for building DNs
+* `Anchors` - a PSCustomObject with one property for each anchor attribute of the object type
+* `Attributes` - a PSCustomObject with one property for each attribute of the object type. The anchor attribute is listed here too.
 
-* `Name` - The name of the attribute
-* `IsMultiValued` - a boolean indicating if it is multivalued
-* `IsAnchor` - a boolean indicating if it is an anchor
-* `DataType` - an AttributeType object indicating the type of attribute, i.e. String (use `.ToString()` in PowerShell to get value)
-* `AllowedAttributeOperation` - a string telling the allowed operations. This is supported from version 5.6.4.2022 and later.
-* `HiddenByDefault` - a boolean telling if the attribute should be hidden in the GUI. This is not currently used or supported for ECMA2 MA.
+Each anchor and attribute has these properties:
 
-> *NOTE* - as of version 6.x, scripts run in a separate PowerShell process, so the `$Schema` object your script receives is a deserialized copy. The anchor and attribute objects therefore have the properties listed above, but no methods, and values such as `DataType` and `AllowedAttributeOperation` may arrive as strings. Comparing them as strings (i.e. `$attr.DataType.ToString() -eq 'String'`) works in all versions.
+* `Name` - the name of the attribute
+* `IsMultiValued` - `True` if the attribute is multi-valued
+* `IsAnchor` - `True` if the attribute is the anchor
+* `DataType` - the type of the attribute, e.g. `String`
+* `AllowedAttributeOperation` - `ImportExport`, `ImportOnly` or `ExportOnly`
+* `HiddenByDefault` - not used by ECMA 2.0 management agents
 
-Note that the anchor attribute is listed under both `Anchors` and `Attributes`.
+> *NOTE* - because scripts run in a separate PowerShell process, `$Schema` is a deserialized copy. Values such as `DataType` and `AllowedAttributeOperation` may arrive as strings, so compare them as strings, e.g. `$attr.DataType.ToString() -eq 'String'`.
 
-Below is a sample `$Schema` object (shown as XML) for a schema with a `person` object type that has the anchor `UserName` and the attributes `FirstName`, `LastName` and `Department` -
+Below is a sample `$Schema` object (shown as XML) for a schema with the object type `person`, the anchor `UserName` and the attributes `FirstName`, `LastName` and `Department`:
 ```xml
 <?xml version="1.0"?>
 <Object Type="System.Management.Automation.PSCustomObject">
@@ -145,6 +150,3 @@ Below is a sample `$Schema` object (shown as XML) for a schema with a `person` o
   </Property>
 </Object>
 ```
-
-## Refreshing the schema
-If the schema needs modifications later, you can alter the schema script and perform a ‘Refresh Schema’ on the defined MA.

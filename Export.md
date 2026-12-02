@@ -1,29 +1,46 @@
-The export script is called when a Run Profile with an Export step runs. The pending exports are passed to the script in the pipeline, in batches. The batch size is set on the Run Profile (default 100), so with many pending exports the script is called several times during one export run (see `$ExportPageNumber` below).
+The export script writes changes from FIM/MIM to the connected system.
 
-The MA exports whole objects ('object replace'), supports full exports and does not support renames: if the DN of an object changes in FIM/MIM, the change is not exported as a rename.
+The script is called when a Run Profile with an Export step runs. The pending exports are passed to the script in the pipeline, in batches. The batch size is set on the Run Profile (default 100), so with many pending exports the script is called several times during one export run (see `$ExportPageNumber` below).
 
-## Choosing the PowerShell engine for export
+The MA exports whole objects ('object replace') and supports full exports. It does not support renames: if the DN of an object changes in FIM/MIM, the change is not exported as a rename.
 
-By default, export operations run under the connector's selected **PowerShell Version** (Windows PowerShell 5.1 or PowerShell 7). If you need PowerShell 7 for import but want export to use Windows PowerShell 5.1 instead (e.g. for the per-event startup performance saving under ECMA2Host), see [Use Windows PowerShell 5.1 for Export](PS7--Support#use-windows-powershell-51-for-export) on the PS7 Support page.
+By default, the export script runs on the PowerShell Version selected for the MA. If the MA uses PowerShell 7 but the export script does not need it, you can run export on Windows PowerShell 5.1 instead, which is faster under ECMA2Host (see [Use Windows PowerShell 5.1 for Export](PS7--Support#use-windows-powershell-51-for-export)).
 
-The export script should be able to handle one or more objects sent in the pipeline and the recommended template for the export script is -
+## Parameters
+The export script receives these parameters:
+
+* `$Username` - the username specified in the Connectivity section of the MA
+* `$Password` - the password specified in the Connectivity section of the MA (in clear text)
+* `$Credentials` - the username and password above as a PSCredential object (`$null` if the username or password is empty)
+* `$AuxUsername` - the auxiliary username specified in the Connectivity section of the MA
+* `$AuxPassword` - the auxiliary password specified in the Connectivity section of the MA (in clear text)
+* `$AuxCredentials` - the auxiliary username and password above as a PSCredential object (`$null` if the username or password is empty)
+* `$ImpersonationDomain` - the domain specified in the impersonation section of the MA
+* `$ImpersonationUsername` - the username specified in the impersonation section of the MA
+* `$ImpersonationPassword` - the password specified in the impersonation section of the MA (in clear text)
+* `$ConfigurationParameter` - the key/value pairs specified in Configuration parameters (see [Configuring](Configuring#connectivity-parameters))
+* `$ExportType` - `Full` or `Delta`, depending on the type of export in the Run Profile
+* `$ExportPageNumber` - the number of the current call (batch) within the run step. It is **1** on the first call and increases by one for each following call, so you can use it for tasks that should only run once (`if ($ExportPageNumber -eq 1) { ... }`).
+* `$Schema` - a PSCustomObject that describes the schema of the MA (see [Schema](Schema#using-the-schema-in-your-scripts-the-schema-parameter))
+
+The export script must handle one or more objects in the pipeline. We recommend this template:
 
 ```powershell
 PARAM
 (
-$Username,
-$Password,
-$Credentials,
-$AuxUsername,
-$AuxPassword,
-$AuxCredentials,
-$ImpersonationDomain,
-$ImpersonationUsername,
-$ImpersonationPassword,
-$ConfigurationParameter,
-$ExportType,
-$ExportPageNumber,
-$Schema
+  $Username,
+  $Password,
+  $Credentials,
+  $AuxUsername,
+  $AuxPassword,
+  $AuxCredentials,
+  $ImpersonationDomain,
+  $ImpersonationUsername,
+  $ImpersonationPassword,
+  $ConfigurationParameter,
+  $ExportType,
+  $ExportPageNumber,
+  $Schema
 )
 
 BEGIN
@@ -37,63 +54,57 @@ END
 }
 ```
 
-> *TIP* - the parameters are passed by name. It's recommended to declare all parameters as in the template above. If you add `[CmdletBinding()]` to your script, you must declare all parameters; otherwise the script will fail with a parameter binding error.
+> *TIP* - the parameters are passed by name, so declare all of them as in the template. If you add `[CmdletBinding()]` to your script, you must declare all of them; otherwise the script fails with a parameter binding error.
 
-The export script is given the following parameters -
-
-* `$Username` - this is the username specified on the management agent
-* `$Password` - this is the password specified for the user on the management agent (sent in cleartext, so take appropriate security measures to protect this) 
-* `$Credentials` - the username and password above as a PSCredential object (`$null` if username or password is empty)
-* `$AuxUsername` - the auxiliary username specified in the Connectivity section of the MA
-* `$AuxPassword` - the auxiliary password specified in the Connectivity section of the MA (sent in clear text)
-* `$AuxCredentials` - the auxiliary username and auxiliary password above as a PSCredential object (`$null` if username or password is empty)
-* `$ImpersonationDomain` - the domain specified in the Impersonation credentials section of the MA
-* `$ImpersonationUsername` - the username specified in the Impersonation credentials section of the MA
-* `$ImpersonationPassword` - the password specified in the Impersonation credentials section of the MA (sent in clear text)
-* `$ConfigurationParameter` - a collection of key/value pairs specified in Configuration parameters for the MA (see [Configuring](Configuring#connectivity-parameters))
-* `$ExportType` - this will be either 'Full' or 'Delta' depending on the configured Export Run Profile (this parameter is supported from build 5.5.3501 and later)
-* `$ExportPageNumber` - an integer that denotes the current page (batch) number during export operations. It starts at **1** on the first call of the export script in a run step and is incremented for every subsequent call, so it is suitable for initialization tasks only needed on the first call (`if ($ExportPageNumber -eq 1) { ... }`).
-* `[$Schema](Schema)` - a PSCustomObject specifying the schema for the MA
-
-All objects are sent in the pipeline as 'object replacements'. This means that you're getting the exported objects exactly as FIM/MIM expects to read them back. Therefore, you'll only get attributes that have values. If an attribute is defined in the schema (listed in `[AttributeNames]`) but is not present on the object, you must clear it (set it to null) in the target system and/or not return it in import. For more information, you can refer to sample scripts and comments within these.
+## The objects in the pipeline
+Because the MA exports whole objects, each object in the pipeline looks exactly as FIM/MIM expects to read it back in the next import. An object only has the attributes that have a value. If an attribute is defined in the schema for the object type (it is listed in `[AttributeNames]`) but is missing on the object, clear it in the connected system, and do not return it in the next import.
 
 ## Simple or complex export objects?
-In the configuration for the management agent, you can specify whether you want simple objects or plain connector space objects to be sent to your export script.
+The setting 'Export simple objects' on the Global Parameters page decides which kind of objects the export script receives:
 
-If you select the checkbox 'Export simple objects' (default) on the Global Parameters configuration page, the MA populates the export pipeline with objects of type PSCustomObject containing control values. If left unchecked, the export script will receive objects of type CSEntryChange.
+* Ticked (default): PSCustomObjects with the attribute values and some control values (see below). We recommend this.
+* Not ticked: CSEntryChange objects (legacy).
 
-> *NOTE* - as of version 6.x, scripts run in a separate PowerShell process, so objects are serialized when passed to the script. If 'Export simple objects' is unchecked, your script receives a _deserialized_ copy of the CSEntryChange object (properties only, no methods, and nested values may be converted to strings). Scripts written for the CSEntryChange object type with earlier versions should be tested carefully; it is recommended to use simple objects.
+> *NOTE* - because scripts run in a separate PowerShell process, a CSEntryChange object arrives as a _deserialized_ copy: it has properties but no methods, and nested values may be converted to strings. If you have scripts written for CSEntryChange objects in earlier versions, test them carefully, or change them to use simple objects.
 
-Opting for simple objects instead of CSEntryChange objects will yield objects of type PSCustomObject, where all existing attributes will be available as note properties (NoteProperty) on the objects. Multi-valued attributes are available as arrays. If an attribute is null (non-existent), it will not be present as a property on the PSCustomObject. Additionally, the simple object will include some control values -
+On a simple object, each attribute with a value is a property (NoteProperty). Multi-valued attributes are arrays. An attribute without a value is not present on the object. In addition, the object has these control values:
 
-* `[Identifier]` - the GUID (type string) of the connector space object; use this as identifier to return status for export objects
-* `[IdentifierAsGuid]` - the same value as `[Identifier]` above; only as type GUID.
-* `[Anchor]` - the anchor value of the exported object (empty, if the object does not have an anchor value yet)
-* `[DN]` - the DN of the exported object
-* `[RDN]` - the RDN of the exported object
-* `[ObjectType]` - the object class of the exported object
-* `[ChangedAttributeNames]` - a collection of names of the attributes that have changed for this object
-* `[AttributeNames]` - a collection of all attribute names defined in the schema for the object type
-* `[ObjectModificationType]` - type of change (Add, Replace or Delete)
+* `[Identifier]` - the GUID (as a string) of the connector space object. Use it when you return the export status for the object (see below).
+* `[IdentifierAsGuid]` - the same value as `[Identifier]`, but of type GUID
+* `[Anchor]` - the anchor value of the object (empty if the object has no anchor value yet)
+* `[DN]` - the DN of the object
+* `[RDN]` - the RDN of the object
+* `[ObjectType]` - the object type of the object
+* `[ObjectModificationType]` - the type of change: `Add`, `Replace` or `Delete`
+* `[ChangedAttributeNames]` - the names of the attributes that have changed on the object
+* `[AttributeNames]` - the names of all attributes defined in the schema for the object type
 
-## Returning status and error messages for export objects
-You can return error messages to the FIM/MIM Synchronization Service Manager if an export operation fails for some reason.
+## Returning the export status
+Return a status for every exported object, so FIM/MIM knows whether the export succeeded. To do so, return a hashtable with these values to the pipeline:
 
-Each export object in the pipeline has a control value called `[Identifier]` which is a GUID (as a string). This identifier is used to return a status about the result of an export operation for a specific export object. You return the status by putting a hashtable with the values `[Identifier]`, `[ErrorName]` and (optionally) `[ErrorDetail]` in the pipeline -
+* `[Identifier]` - the `[Identifier]` of the exported object
+* `[ErrorName]` - `success` if the export succeeded; otherwise a short error name, e.g. `write-error`
+* `[ErrorDetail]` - (optional) a description of the error
 
-* For a successful export, set `[ErrorName]` to `success`.
-* For a failed export, set `[ErrorName]` to a short error name and `[ErrorDetail]` to a description of the error.
+> *IMPORTANT* - if a status hashtable has no `[ErrorName]`, the export is reported as failed with the error `unspecified-error`. Always set `[ErrorName]` to `success` for successful exports.
 
-> *IMPORTANT* - if you return a status hashtable without an `[ErrorName]`, the export is reported as failed with the error 'unspecified-error'. Always set `[ErrorName]` to `success` for successful exports.
-
-Objects in the pipeline that are not hashtables are ignored. Below you can see a sample script that returns a status to FIM/MIM -
+Objects in the pipeline that are not hashtables are ignored. Below is a sample script that returns a status:
 
 ```powershell
-PARAM (
+PARAM
+(
   $Username,
   $Password,
   $Credentials,
+  $AuxUsername,
+  $AuxPassword,
+  $AuxCredentials,
+  $ImpersonationDomain,
+  $ImpersonationUsername,
+  $ImpersonationPassword,
+  $ConfigurationParameter,
   $ExportType,
+  $ExportPageNumber,
   $Schema
 )
 
@@ -103,23 +114,27 @@ BEGIN
 
 PROCESS
 {
- $DN = $_.'[DN]'
- $Identifier = $_.'[Identifier]'
- $ObjectType = $_.'[ObjectType]'
- $ObjectModificationType = $_.'[ObjectModificationType]'
-  
-  if ( ...a freak error occurred... )  {
-   $obj = @{}
-   $obj.Add("[Identifier]", $Identifier)
-   $obj.Add("[ErrorName]", "strange-error")
-   $obj.Add("[ErrorDetail]", "A little more information about this strange error that occurred")
-   $obj
+  $DN = $_.'[DN]'
+  $Identifier = $_.'[Identifier]'
+  $ObjectType = $_.'[ObjectType]'
+  $ObjectModificationType = $_.'[ObjectModificationType]'
+
+  try
+  {
+    # ... code that writes the object to the connected system ...
+
+    @{
+      "[Identifier]" = $Identifier
+      "[ErrorName]" = "success"
+    }
   }
-  else  {
-    $obj = @{}
-    $obj.Add("[Identifier]", $Identifier)
-    $obj.Add("[ErrorName]", "success")
-    $obj
+  catch
+  {
+    @{
+      "[Identifier]" = $Identifier
+      "[ErrorName]" = "write-error"
+      "[ErrorDetail]" = $_.Exception.Message
+    }
   }
 }
 
@@ -128,19 +143,17 @@ END
 }
 ```
 
-Your export script should return a status for every exported object.
-
-If the export script throws a terminating error (i.e. `throw`), the export run step fails. As of version 6.1.0604.2026, non-terminating errors (i.e. `Write-Error`) are only written to the trace log and do not stop the export.
+If the export script throws a terminating error (e.g. `throw`), the export run step fails. Non-terminating errors (e.g. `Write-Error`) are only written to the trace log and do not stop the export.
 
 ## Returning constructed anchors
-If your datasource manages the anchor (i.e. SQL server's IDENTITY column type), you can return this anchor to the MA. On your export return object, simply return the value as a hash table element as you would with an import object, i.e.
+If the connected system creates the anchor value (e.g. an IDENTITY column in SQL Server), return it in the status hashtable, the same way as an attribute in an import object:
 
 ```powershell
-$obj = @{}
-$obj.Add("[Identifier]", $Identifier)
-$obj.Add("[ErrorName]", "success")
-$obj.Add("<name of anchorid attribute>", <datasource value>)
-$obj
+@{
+  "[Identifier]" = $Identifier
+  "[ErrorName]" = "success"
+  "<name of anchor attribute>" = <value from the connected system>
+}
 ```
 
-Please note that every key in the returned hashtable that is not enclosed in brackets is returned to FIM/MIM as an attribute value for the object, so only return the anchor attribute (and control values) in the status object.
+Every key in the status hashtable that is not in brackets is returned to FIM/MIM as an attribute value, so only return the anchor attribute and the control values.

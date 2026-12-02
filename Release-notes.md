@@ -9,7 +9,7 @@ Stability release for connectors running under ECMA2Host.
 ## 6.1.0604.2026
 * Import results containing `PSCustomObject` values now survive ECMA2Host's AppDomain marshalling ("Type PSCustomObject is not marked as serializable").
 * Fixed `CannotUnloadAppDomainException` (0x80131015) on engine teardown under ECMA2Host.
-* Non-terminating script errors (i.e. `Write-Error`) no longer abort a run and discard all pipeline output; use `throw` to stop a run.
+* Non-terminating script errors (e.g. `Write-Error`) no longer abort a run and discard all pipeline output; use `throw` to stop a run.
 * New Global Parameter [Use Windows PowerShell 5.1 for Export](PS7--Support#use-windows-powershell-51-for-export).
 * `pwsh.exe` child processes skip startup telemetry and update checks.
 

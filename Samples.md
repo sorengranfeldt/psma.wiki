@@ -1,9 +1,8 @@
-Over the years, users of this MA have shared a number of sample scripts. We have managed to collect a few sample scripts; you can find them attached to some of the (older) releases in [the release section](https://github.com/sorengranfeldt/psma/releases) and in the references below.
+Sample scripts shared by users of the MA are attached to some of the (older) releases in [the release section](https://github.com/sorengranfeldt/psma/releases). Below you will also find articles and blog posts where the MA is used.
 
-The author did a presentation on the FIM Team User Group meeting back in July 2013 - [watch it on YouTube](https://www.youtube.com/watch?v=28jKaLbnTa8).
+In July 2013, I presented the MA at the FIM Team User Group - [watch the presentation on YouTube](https://www.youtube.com/watch?v=28jKaLbnTa8).
 
-## Other references
-Below you'll find other references where this MA is mentioned and used -
+## Articles and blog posts
 * Paul Barratt - [Generating delta imports out of thin air](https://boyar.org.uk/2022/04/22/generating-delta-imports-out-of-thin-air/)
 * Paul Barratt - [Migrating SID and SID history using MIM](https://boyar.org.uk/2022/04/22/migrating-sid-and-sid-history-using-mim/)
 * Almero Steyn - [Using PowerShell to connect to SAP](http://www.puttyq.com/new-webserviceproxy-could-not-load-file-or-assembly/#)
@@ -42,4 +41,4 @@ Below you'll find other references where this MA is mentioned and used -
 * Ross Curie/FIMSpecialist - [PowerShell Management Agent by Søren Granfeldt](http://web.archive.org/web/20260510225232/https://fimspecialist.com/fim-resources/tools/powershell-management-agent-by-soren-granfeldt/)
 * Rambling Tech - [Provisioning Exchange 2010/2013 accounts using FIM 2010](http://web.archive.org/web/20160812160109/http://www.ramblingtech.com:80/provisioning-exchange-20102013-accounts-using-fim-2010)
 
-> *IMPORTANT* - if you have scripts that you want to share, please send me an email and I'll get them to the download section. Also, if you have some documentation or more information for the scripts that would be more than welcome
+> *TIP* - if you have scripts you want to share, send them to me by email, and I will make them available here. Documentation or other information for the scripts is very welcome too.

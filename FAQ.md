@@ -1,80 +1,71 @@
-This page is constantly changing and will just show a few tips and tricks about the questions that I get asked a lot or even myself cannot always remember how to do.
+Answers to questions that come up often.
 
-## Returning Active Directory objectGuid as a binary
-In your [Import](Import) scripts, you may want to use the Active Directory GUID as a binary which I often do for import scripts. I tend to use the `ToByteArray()` .NET function available on the GUID object in .NET
+## How do I return the Active Directory objectGUID as binary?
+In the [import script](Import), use the `ToByteArray()` method of the GUID. When the anchor is binary, always set `[DN]` as well:
 
 ```powershell
 $obj = @{}
-$obj.id = $user.objectguid.tobytearray()
-$obj.'[DN]' = $user.distinguishedname
+$obj.id = $user.objectGUID.ToByteArray()
+$obj.'[DN]' = $user.DistinguishedName
 $obj.objectClass = "user"
 $obj
 ```
 
-## Storing photos as binary data 
-On a PowerShell MA you may need to import user profile photos from Active Directory, Azure Active Directory, Exchange Online.
+## How do I import photos as binary data?
+You may want to import profile photos, e.g. from Active Directory, Microsoft Entra ID or Exchange Online.
 
-In your [Schema](Schema) script, you will need a binary attribute to store the photo in.
+In the [schema script](Schema), define a binary attribute for the photo:
 
 ```powershell
-$obj | Add-Member -Type NoteProperty -Name "workPhoto|Binary" -Value 0x20 
+$obj | Add-Member -Type NoteProperty -Name "workPhoto|Binary" -Value 0x20
 ```
 
-In your [Import](Import) script, you will need to retrieve and store the photo.
-The following is getting a photo in binary format using a webclient for a user from Azure AD. 
-[Full example](https://blog.darrenjrobinson.com/how-to-synchronize-users-active-directoryazure-active-directory-photo-using-microsoft-identity-manager/) 
+In the [import script](Import), read the photo as a byte array and return it. This example downloads the photo with a web client ([full example](https://blog.darrenjrobinson.com/how-to-synchronize-users-active-directoryazure-active-directory-photo-using-microsoft-identity-manager/)):
 
 ```powershell
 $byteImg = $wc.DownloadData($url)
-$obj.Add("workPhoto",$byteImg)
+$obj.Add("workPhoto", $byteImg)
 ```
 
-## Translate a string representation of an ObjectSID from GraphAPI/AzureAD to binary format
-On a PowerShell MA you want to match objects between AD and AAD on an immutable attribute. AAD stores the SID as a string, AD as binary. [Full Example](https://blog.darrenjrobinson.com/joining-identities-between-active-directory-and-azure-active-directory-using-microsoft-identity-manager/)
+## How do I convert a SID string from Microsoft Graph to binary?
+To join objects between Active Directory and Microsoft Entra ID on the SID, you need the same format on both sides. Microsoft Graph returns the on-premises SID as a string, while Active Directory stores it as binary ([full example](https://blog.darrenjrobinson.com/joining-identities-between-active-directory-and-azure-active-directory-using-microsoft-identity-manager/)):
 
 ```powershell
-# Create SID .NET object using SID string from AAD S-1-500-........ 
-$sid = New-Object system.Security.Principal.SecurityIdentifier $user.onPremisesSecurityIdentifier
- 
-# Create a byte array for the length of the users SID
-$BinarySid = new-object byte[]($sid.BinaryLength)
+# create a SID object from the SID string, e.g. S-1-5-21-...
+$sid = New-Object System.Security.Principal.SecurityIdentifier $user.onPremisesSecurityIdentifier
 
-# Copy the binary SID into the byte array, starting at index 0
-$sid.GetBinaryForm($BinarySid, 0)
+# copy the binary SID into a byte array
+$binarySid = New-Object byte[] ($sid.BinaryLength)
+$sid.GetBinaryForm($binarySid, 0)
 
-# Add the SID to the user in the connector space
-$obj.Add("AADonPremiseSID",$BinarySid)
+# return it on the import object
+$obj.Add("AADonPremiseSID", $binarySid)
 ```
 
-## Setting Multi-Value Attributes 
-On a PowerShell MA you may need to handle multi-value attributes.
-In your [Schema](Schema) script, you will need a multi-value attribute to store the data in.
+## How do I return a multi-valued attribute?
+In the [schema script](Schema), add `[]` after the type:
 
 ```powershell
-$obj | Add-Member -Type NoteProperty -Name "AADProxyAddresses|String[]" -Value ("smtp:user1@customer.com.au", "smtp:user1@customeroldname.com.au") 
+$obj | Add-Member -Type NoteProperty -Name "proxyAddresses|String[]" -Value ""
 ```
 
-In your [Import](Import) script, you will need to enumerate the values and store them in the multi-value attribute.
+In the [import script](Import), return the values as an array. `@(...)` makes sure that you get an array, also when there is only one value:
 
 ```powershell
 if ($user.proxyAddresses)
-     {
-         $proxyAddresses = @()
-         foreach($address in $user.proxyAddresses) {
-            $proxyAddresses += $address
-         }
-         $obj.Add("AADProxyAddresses",($proxyAddresses))
-     }
+{
+  $obj.Add("proxyAddresses", @($user.proxyAddresses))
+}
 ```
 
-## Returning Active Directory environment information
-In your [Import](Import) and [Export](Export) scripts, you may consider utilizing Active Directory domain information to enhance the versatility and resilience of your script against potential changes. The following snippet can be used to detect the Active Directory environment your script is intended to operate in, providing access to all information about the current domain -
+## How do I find information about the Active Directory domain?
+In the [import](Import) and [export](Export) scripts, you can read information about the domain instead of hard-coding it, so the scripts keep working if the environment changes:
 
 ```powershell
-$rootdse = get-adrootdse
+$rootdse = Get-ADRootDSE
 $dc = $rootdse.dnsHostName
-$domain = (get-addomain -server $dc).netbiosname
-write-debug "netbios-domainname $domain"
+$domain = (Get-ADDomain -Server $dc).NetBIOSName
+Write-Debug "netbios-domainname $domain"
 ```
 
-This snippet retrieves the root DSE (Directory Service Entry) of the Active Directory forest, extracts the DNS hostname of the domain controller, and then retrieves the NetBIOS name of the domain. This information can be valuable for configuring your script dynamically based on the Active Directory environment it is operating within.
+This reads the root DSE of the forest, takes the DNS name of the domain controller that answered, and uses it to read the NetBIOS name of the domain.
