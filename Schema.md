@@ -36,18 +36,24 @@ $obj | Add-Member -Type NoteProperty -Name "MyMultiValue|String[]" -Value ("S1",
 $obj
 ```
 
-If the property is an anchor attribute (only one anchor can be specified per object type), it must be prefixed with the case-sensitive text `Anchor-`. An anchor cannot be of type Reference or Boolean.
+If the property is an anchor attribute, it must be prefixed with the text `Anchor-` (the prefix is not case-sensitive, so `anchor-` works as well). Exactly one anchor must be specified per object type. An anchor cannot be of type Reference or Boolean.
 
-You can mark an attribute for ImportOnly or ExportOnly by prefixing the attribute name with the text `ImportOnly-` or `ExportOnly-`, i.e. as shown in the sample above for the ObjectSID and the Password attributes (the prefix text will be automatically removed from the attribute name upon schema discovery). These prefixes cannot be combined and they cannot be done for the attribute marked as anchor. These prefixes are supported from version 5.6.4.2022 and later.
+You can mark an attribute for ImportOnly or ExportOnly by prefixing the attribute name with the text `ImportOnly-` or `ExportOnly-` (not case-sensitive), i.e. as shown in the sample above for the ObjectSID and the Password attributes (the prefix text will be automatically removed from the attribute name upon schema discovery). These prefixes cannot be combined and they cannot be used for the attribute marked as anchor. These prefixes are supported from version 5.6.4.2022 and later.
 
-As can be seen from the sample above, the name of each property of the object returned must be on the form `<name>|<type>`, i.e. `AccountName|String`. Supported types are -
+The `objectClass` property name is not case-sensitive either, i.e. `objectclass|string` works.
+
+As can be seen from the sample above, the name of each property of the object returned must be on the form `<name>|<type>`, i.e. `AccountName|String`. Supported types are (not case-sensitive) -
 * String
 * Integer
 * Boolean
 * Binary
 * Reference
 
-If the property is multi-valued, it should be followed by brackets ‘[]’. Please note that only type String and Reference can be multi-valued.
+> *NOTE* - if the type is not one of the types above (i.e. a typo like `Strng`), the attribute is silently created as type String. Check the trace log (see [Logging](Logging)) to see how each attribute was interpreted.
+
+If the property is multi-valued, the type should be followed by brackets ‘[]’, i.e. `MemberOf|Reference[]`. Please note that an attribute of type Boolean cannot be multi-valued (this is a restriction of the FIM/MIM Synchronization Engine).
+
+The values of the properties in the schema object are not used; only the property names matter.
 
 Below you'll find what some may consider a simpler sample version of a schema script -
 
@@ -61,7 +67,7 @@ new-object -typename psobject -prop @{
 }
 ```
 ## Using the schema (the $Schema parameter)
-The Import and Export scripts receive a parameter named `$Schema` that has a PSCustomObject describing the schema. You can use this object in your scripts to make them more generic. The schema object is made up of nested PSCustomObjects and follows this structure (depending on your schema) -
+The Import and Export scripts receive a parameter named `$Schema` that has a PSCustomObject describing the schema (the Schema and Password Management scripts do not receive this parameter). You can use this object in your scripts to make them more generic. The schema object is made up of nested PSCustomObjects and follows this structure (depending on your schema) -
 
 * The root object will have one or more NoteProperties with name like the available objectclasses/types, i.e. person
 
@@ -80,6 +86,10 @@ Each anchor and attribute NoteProperty is of type SchemaAttribute (from FIM/MIM)
 * `DataType` - an AttributeType object indicating the type of attribute, i.e. String (use `.ToString()` in PowerShell to get value)
 * `AllowedAttributeOperation` - a string telling the allowed operations. This is supported from version 5.6.4.2022 and later.
 * `HiddenByDefault` - a boolean telling if the attribute should be hidden in the GUI. This is not currently used or supported for ECMA2 MA.
+
+> *NOTE* - as of version 6.x, scripts run in a separate PowerShell process, so the `$Schema` object your script receives is a deserialized copy. The anchor and attribute objects therefore have the properties listed above, but no methods, and values such as `DataType` and `AllowedAttributeOperation` may arrive as strings. Comparing them as strings (i.e. `$attr.DataType.ToString() -eq 'String'`) works in all versions.
+
+Note that the anchor attribute is listed under both `Anchors` and `Attributes`.
 
 Below is a sample output of a $Schema object with a person objectclass/type -
 ```xml

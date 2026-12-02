@@ -1,4 +1,4 @@
-This MA has had more than 3.500 downloads throughout the years of it's existence. We have managed to collect a few sample scripts and you can find them in [the release section](https://github.com/sorengranfeldt/psma/releases).
+This MA has had more than 3.500 downloads throughout the years of its existence. We have managed to collect a few sample scripts; you can find them attached to some of the (older) releases in [the release section](https://github.com/sorengranfeldt/psma/releases) and in the references below.
 
 The author did a presentation on the FIM Team User Group meeting back in July 2013 - [watch it on YouTube](https://www.youtube.com/watch?v=28jKaLbnTa8).
 

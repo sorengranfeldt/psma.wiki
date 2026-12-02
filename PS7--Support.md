@@ -1,23 +1,27 @@
-Starting with version 6.x, the PSMA now supports **both Windows PowerShell 5.1 and PowerShell 7.5+** through a hybrid engine selection system -
+Starting with version 6.x, the PSMA supports **both Windows PowerShell 5.1 and PowerShell 7** -
 
-- **Windows PowerShell 5.1** (default) - Maintains full backward compatibility and handles all impersonated operations
-- **PowerShell 7.5+** - Modern features and better performance
+- **Windows PowerShell 5.1** (default) - Maintains full backward compatibility with existing scripts
+- **PowerShell 7** - Modern language features (i.e. `ForEach-Object -Parallel`, ternary and null-coalescing operators) and modules that require PowerShell 7
 
-### Hybrid Engine Approach
-The PowerShell version is user-selectable in the Connectivity parameters -
+Both engines support impersonation (as of version 6.0.1050.2025) - see [Configuring](Configuring#security-context-and-credentials).
 
-- **Windows PowerShell 5.1** (default): Always uses Windows PowerShell 5.1 for all operations
-- **PowerShell 7**: Uses PowerShell 7 for all operations
+### Engine selection
+The PowerShell version is selected per management agent in the Connectivity parameters -
+
+- **Windows PowerShell 5.1** (default): Uses Windows PowerShell 5.1 (`powershell.exe`) for all operations
+- **PowerShell 7**: Uses PowerShell 7 (`pwsh.exe`) for all operations (unless [Use Windows PowerShell 5.1 for Export](#use-windows-powershell-51-for-export-per-connector-override) is ticked)
+
+With both engines, the scripts run in a separate PowerShell process that is started by the MA for each operation (see [Configuring](Configuring#how-scripts-are-executed)). There is no automatic fallback from one engine to the other; if the selected engine cannot be started, the operation fails and the error is written to the trace log.
 
 Windows PowerShell 5.1 remains the default to ensure compatibility with existing implementations.
 
 ### Script Compatibility Warning
 
-When PowerShell 7 is selected, ensure your scripts are compatible with **both** PowerShell versions:
+Scripts that are run by Windows PowerShell 5.1 cannot use PowerShell 7-only syntax. This is relevant if you -
+- switch a management agent from PowerShell 7 back to Windows PowerShell 5.1, or
+- tick [Use Windows PowerShell 5.1 for Export](#use-windows-powershell-51-for-export-per-connector-override) - then the **export** script runs under Windows PowerShell 5.1, even though the connector is set to PowerShell 7.
 
-- **PowerShell 7-only syntax** (ternary operators `?:`, null coalescing `??`, chain operators `&&` `||`) will **fail** when executed under Windows PowerShell 5.1
-- **Error behavior**: Scripts with PowerShell 7-specific syntax will throw `Stopped-DLL-Exception` or similar FIM/MIM errors when fallback occurs
-- **Recommendation**: Use PowerShell syntax compatible with both versions, or implement version-specific conditional logic
+PowerShell 7-only syntax (ternary operators `?:`, null coalescing `??`, chain operators `&&` `||`, `ForEach-Object -Parallel`) will **fail** when executed under Windows PowerShell 5.1, typically with a parse error that stops the run.
 
 Example of problematic syntax:
 ```powershell
@@ -33,17 +37,17 @@ $result = if ($value) { $value } else { "default" }
 $status = if ($condition) { "success" } else { "failure" }
 ```
 
-### Simplified Configuration
-
-PowerShell 7 configuration is greatly simplified:
+### Configuration
 
 1. **Install PowerShell 7** - Use the MSI installer from the [official PowerShell releases page](https://github.com/PowerShell/PowerShell/releases)
-2. **Configure the PSMA** - Set PowerShell version to "PowerShell 7" in Connectivity parameters and provide the path (e.g. c:\Program Files\Powershell\7\pwsh.exe)
+2. **Configure the PSMA** - Set PowerShell Version to "PowerShell 7" in Connectivity parameters and provide the full path of `pwsh.exe` in 'PowerShell 7 Executable Path' (e.g. `C:\Program Files\PowerShell\7\pwsh.exe`). The path is required when PowerShell 7 is selected; it is not read from the PATH environment variable.
 3. **No additional privileges required** - When PowerShell 7 is selected, scripts will be run using PowerShell 7.
+
+> *NOTE* - `pwsh.exe` is started with `-ExecutionPolicy Bypass`, so the execution policy does not apply to scripts run by PowerShell 7. Windows PowerShell 5.1 is started without this argument, so the execution policy of the server applies (see [Troubleshooting](Troubleshooting#problem-wrong-or-missing-powershell-execution-policy)).
 
 ### Use Windows PowerShell 5.1 for Export (Per-Connector Override)
 
-A connector's **PowerShell Version** setting normally applies to import, export, schema and password operations alike. A separate Global Parameter, **Use Windows PowerShell 5.1 for Export**, lets you override this for export only -
+A connector's **PowerShell Version** setting normally applies to import, export, schema and password operations alike. A separate Global Parameter, **Use Windows PowerShell 5.1 for Export**, lets you override this for export only (available from version 6.1.0604.2026) -
 
 - **Off by default**
 - When ticked, **export** operations always spawn `powershell.exe` (Windows PowerShell 5.1) instead of `pwsh.exe`, regardless of the connector's selected PowerShell Version
@@ -60,15 +64,14 @@ This is most useful when a connector's import script needs PowerShell 7 features
 - The import script needs PowerShell 7 **and**
 - The export script uses no PowerShell 7-only syntax (see Script Compatibility Warning above) — verify before enabling
 
-### Troubleshooting PowerShell 7 Installation
+### Troubleshooting PowerShell 7
 
-If PowerShell 7 fails to initialize for non-impersonated operations:
+If PowerShell 7 fails to start, check the trace log (see [Logging](Logging)) for the messages `powershell-runspace-open failed` and `powershell-exited`, which include the exit code of the process.
 
-**Installation issues:**
-1. **Missing PowerShell 7**: Ensure PowerShell 7 is installed using the MSI installer from the [official releases page](https://github.com/PowerShell/PowerShell/releases). Avoid Windows Store or other package managers.
+1. **Missing PowerShell 7 or wrong path**: Ensure PowerShell 7 is installed using the MSI installer from the [official releases page](https://github.com/PowerShell/PowerShell/releases) (avoid the Windows Store version) and that 'PowerShell 7 Executable Path' points to `pwsh.exe`. The MA validates that the file exists when you save the configuration.
 
-2. **Missing Visual C++ Redistributables**: PowerShell 7 requires the Microsoft Visual C++ Redistributable for Visual Studio 2019 (x64). Download and install from the [Microsoft website](https://download.visualstudio.microsoft.com/download/pr/40b59c73-1480-4caf-ab5b-4886f176bf71/D62841375B90782B1829483AC75695CCEF680A8F13E7DE569B992EF33C6CD14A/VC_redist.x64.exe).
+2. **Missing Visual C++ Redistributables**: Some PowerShell 7 installations require the Microsoft Visual C++ Redistributable (x64). Download and install the latest supported version from the [Microsoft website](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
 
-3. **PowerShell 7.5+ and .NET 9.0 compatibility**: For maximum compatibility, consider using PowerShell 7.4 LTS which uses .NET 8.0. Download from the [PowerShell releases page](https://github.com/PowerShell/PowerShell/releases/tag/v7.4.6).
+3. **.NET runtime compatibility**: PowerShell 7.5 is built on .NET 9 and PowerShell 7.4 LTS on .NET 8. If you experience problems with the latest version on your server's Windows version, consider using the current PowerShell LTS release.
 
-4. **PATH environment variable**: Ensure PowerShell 7 is properly added to the system PATH. The default installation path is `C:\Program Files\PowerShell\7\`.
+4. **Impersonation**: If the process fails with exit code `C0000142` when impersonation is configured, the impersonation account could not initialize the process in the service's session. See [PowerShell 7 on Windows Server](PS7--on-Windows-Server).

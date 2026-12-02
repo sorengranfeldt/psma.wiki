@@ -2,7 +2,7 @@
 > This sample page is currently being written
 This page shows working sample scripts for managing the lifecycle of home directories for users in your Active Directory.
 
-The idea is to use the PSMA for reading user from Active Directory (AD) and joining these to existing users in the Metaverse. Therefore, no provisioning is done to this MA, but instead you provision users through the normal built-in AD MA and after users have been created in AD, the next import read users from AD to this HomeDir MA they will join and and export flow will queue and export that handles creation of theier home directory (or moving/deleting). 
+The idea is to use the PSMA for reading user from Active Directory (AD) and joining these to existing users in the Metaverse. Therefore, no provisioning is done to this MA, but instead you provision users through the normal built-in AD MA and after users have been created in AD, the next import reads users from AD to this HomeDir MA they will join and an export will be queued that handles creation of their home directory (or moving/deleting). 
 
 ## Import users
 The import script reads all user candidates from Active Directory using the Get-ADUser Powershell CMDlet. It supports delta imports using the usnChanged attribute. The overall steps for this script is -

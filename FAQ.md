@@ -1,7 +1,7 @@
 This page is constantly changing and will just show a few tips and tricks about the questions that I get asked a lot or even myself cannot always remember how to do.
 
 ## Returning Active Directory objectGuid as a binary
-In your [Import](import) scripts, you may want to use the Active Directory GUID as a binary which I often do for import scripts. I tend to use the `ToByteArray()` .NET function available on the GUID object in .NET
+In your [Import](Import) scripts, you may want to use the Active Directory GUID as a binary which I often do for import scripts. I tend to use the `ToByteArray()` .NET function available on the GUID object in .NET
 
 ```powershell
 $obj = @{}
@@ -14,13 +14,13 @@ $obj
 ## Storing photos as binary data 
 On a PowerShell MA you may need to import user profile photos from Active Directory, Azure Active Directory, Exchange Online.
 
-In your [Schema](schema) script, you will need a binary attribute to store the photo in.
+In your [Schema](Schema) script, you will need a binary attribute to store the photo in.
 
 ```powershell
 $obj | Add-Member -Type NoteProperty -Name "workPhoto|Binary" -Value 0x20 
 ```
 
-In your [Import](import) script, you will need to retrieve and store the photo.
+In your [Import](Import) script, you will need to retrieve and store the photo.
 The following is getting a photo in binary format using a webclient for a user from Azure AD. 
 [Full example](https://blog.darrenjrobinson.com/how-to-synchronize-users-active-directoryazure-active-directory-photo-using-microsoft-identity-manager/) 
 
@@ -48,13 +48,13 @@ $obj.Add("AADonPremiseSID",$BinarySid)
 
 ## Setting Multi-Value Attributes 
 On a PowerShell MA you may need to handle multi-value attributes.
-In your [Schema](schema) script, you will need a multi-value attribute to store the data in.
+In your [Schema](Schema) script, you will need a multi-value attribute to store the data in.
 
 ```powershell
 $obj | Add-Member -Type NoteProperty -Name "AADProxyAddresses|String[]" -Value ("smtp:user1@customer.com.au", "smtp:user1@customeroldname.com.au") 
 ```
 
-In your [Import](import) script, you will need to enumerate the values and store them in the multi-value attribute.
+In your [Import](Import) script, you will need to enumerate the values and store them in the multi-value attribute.
 
 ```powershell
 if ($user.proxyAddresses)
@@ -68,7 +68,7 @@ if ($user.proxyAddresses)
 ```
 
 ## Returning Active Directory environment information
-In your [Import](import) and [Export](export) scripts, you may consider utilizing Active Directory domain information to enhance the versatility and resilience of your script against potential changes. The following snippet can be used to detect the Active Directory environment your script is intended to operate in, providing access to all information about the current domain -
+In your [Import](Import) and [Export](Export) scripts, you may consider utilizing Active Directory domain information to enhance the versatility and resilience of your script against potential changes. The following snippet can be used to detect the Active Directory environment your script is intended to operate in, providing access to all information about the current domain -
 
 ```powershell
 $rootdse = get-adrootdse

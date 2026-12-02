@@ -1,21 +1,26 @@
 # Using PowerShell Management Agent logging
-## Build 5.5.3508 and later
-The PS MA extensively utilizes tracing throughout the code. You can get at this information using DebugView. When writing, configuring and testing scripts, you can use a tool like [DebugView](http://technet.microsoft.com/en-us/sysinternals/bb896647) to catch tracing information from this MA.
+## Tracing
+The PS MA extensively utilizes tracing throughout the code. When writing, configuring and testing scripts, you can use a tool like [DebugView](https://learn.microsoft.com/en-us/sysinternals/downloads/debugview) to catch tracing information from this MA.
 
-> *TIP* - for a more readable trace log in DebugView, you should remove the checkmark at "_Force Carriage Returns_" under Options in DebugView.
+> *TIP* - make sure that 'Capture Global Win32' is enabled in the Capture menu of DebugView, since the MA runs inside a service. For a more readable trace log in DebugView, you should remove the checkmark at "_Force Carriage Returns_" under Options in DebugView.
 
-Other errors and script errors that are not caught by the MA and the logging mechanics can also be found in the Application Event Log.
+Output from `Write-Debug`, `Write-Verbose`, `Write-Progress`, `Write-Warning` and `Write-Error` in your scripts is also sent to the trace log (see [Troubleshooting](Troubleshooting#trace-and-debug-information-from-your-scripts)).
+
+## Application Event Log
+The MA can write warnings and errors to the Application Event Log (source "PowerShell Management Agent"). This is only enabled if the following registry key exists on the server -
+
+* `HKEY_LOCAL_MACHINE\SOFTWARE\Granfeldt\FIM\ManagementAgents\PowerShell`
+
+If the key exists, the MA tries to create the event log source if it does not exist. If the service account does not have permissions to do this, create the source manually in an elevated PowerShell prompt -
+
+```powershell
+New-Item -Path "HKLM:\SOFTWARE\Granfeldt\FIM\ManagementAgents\PowerShell" -Force
+New-EventLog -Source "PowerShell Management Agent" -LogName Application
+```
+
+If the registry key does not exist, the MA does not write to the event log itself. Errors that cause a run to fail are still logged by the FIM/MIM Synchronization Service in the Application Event Log.
 
 To send general output from PSMA scripts to the Windows Application Event log, see [this example](https://blog.darrenjrobinson.com/sending-granfeldt-powershell-management-agent-events-to-the-windows-application-event-log/). 
 
-## Earlier versions
-You can redirect logging information to a file. Create and specify the following registry key to set the file name for debugging information.
-
-* Registry Hive: `HKEY_LOCAL_MACHINE\SOFTWARE\Granfeldt\FIM\ManagementAgents\PowerShell`
-* Key name (type REG_SZ): `DebugLogFilename`
-* Value: <path of log file>, for example `C:\Temp\PSMA-{0:ddd}.log`
-
-Also, you can use date time format string to have multiple log files created, i.e. if you want a new log file to be started every day, you could specify the value of DebugLogFilename as `C:\Temp\PSMA-{0:ddd}`. For more information of specifying date formats, please refer to this article http://msdn.microsoft.com/en-us/library/8kb3ddd4.aspx.  Make sure that you construct the date time format in a way that is a valid file name. If the registry key is not present, no log file will be created.
-
-Other errors and script errors that are not caught by the MA and the logging mechanics can be found in the Application Event Log.
-
+## Logging to file (no longer supported)
+Versions before build 5.5.3508 supported logging to a file through the registry value `DebugLogFilename`. This is no longer supported. If the value is still present, the MA writes a warning to the trace log; you should remove the value and use DebugView or similar instead.

@@ -1,28 +1,29 @@
-_NEW_ - Get help from the MA from the [PSMA AI Assistent](https://chatgpt.com/g/g-lxQzqGMp5-granfeldt-powershell-ma-assistent)
+_NEW_ - Get help from the MA from the [PSMA AI Assistant](https://chatgpt.com/g/g-lxQzqGMp5-granfeldt-powershell-ma-assistent)
 
-I want to emphasize that this is a free product, and as such, no free support is offered. For general questions, please post them in the FIM 2010 forums, where helpful individuals (including myself occasionally) are available to assist.
+I want to emphasize that this is a free product, and as such, no free support is offered. For general questions, please post them in the community forums (e.g. Microsoft Q&A for Microsoft Identity Manager), where helpful individuals (including myself occasionally) are available to assist. Bugs can be reported as [issues on GitHub](https://github.com/sorengranfeldt/psma/issues).
 
-If you wish to purchase this Management Agent with support, please contact me at soren@granfeldt.dk for pricing and details. Additionally, if you encounter any issues or have useful scripts for the MA, feel free to send them to soren@granfeldt.dk or leave them in the comments, and I will make them available for public download. However, please do not use this email for support inquiries, as direct support is not available without a purchase.
+If you wish to purchase this Management Agent with support, please contact me at soren@granfeldt.dk for pricing and details. Additionally, if you encounter any issues or have useful scripts for the MA, feel free to send them to soren@granfeldt.dk, and I will make them available for public download. However, please do not use this email for support inquiries, as direct support is not available without a purchase.
 
 Your contributions can help enhance the quality and reach of this Management Agent. Below, you’ll find tips and tricks shared by the community and users of this MA.
 
 ***
 
 ## General troubleshooting
-The MA uses extensive tracing throughout the code. You can get at this information in different manners. So, when configuring and creating/testing script, you can use a tool like [DebugView](http://technet.microsoft.com/en-us/sysinternals/bb896647) to catch tracing information from this MA.
+The MA uses extensive tracing throughout the code. So, when configuring and creating/testing scripts, you can use a tool like [DebugView](https://learn.microsoft.com/en-us/sysinternals/downloads/debugview) to catch tracing information from this MA.
 
-Ensure 'Capture Global Win32' is enabled in the Capture menu. For a more readable tracelog in DebugView, remove the tick mark at "Force Carriage Returns" under Options in [DebugView](http://technet.microsoft.com/en-us/sysinternals/bb896647).
+Ensure 'Capture Global Win32' is enabled in the Capture menu. For a more readable trace log in DebugView, remove the tick mark at "Force Carriage Returns" under Options in DebugView.
 
-Other errors and warnings that are not caught by the MA and the logging mechanics can be found in the Application Event Log on your Synchronization Server.
+Other errors and warnings can be found in the Application Event Log on your Synchronization Server (see [Logging](Logging) for how to enable event logging from the MA).
 
 ***
 
 ## Trace and debug information from your scripts
-As of version 5.5.1.1017, you can now use `Write-Debug`, `Write-Verbose`, `Write-Progress`, `Write-Warning` and `Write-Error` in your scripts. Information from these lines is picked up and send to the trace log.
+As of version 5.5.1.1017, you can use `Write-Debug`, `Write-Verbose`, `Write-Progress`, `Write-Warning` and `Write-Error` in your scripts. Information from these lines is picked up and sent to the trace log. Output from `Write-Host` and `Write-Information` is not captured.
 
-To make sure that output from `Write-Verbose` and similar, you should set the corresponding preference to `Continue` in the start of your scripts, i.e.
+To make sure that output from `Write-Debug`, `Write-Verbose` and similar is written, you should set the corresponding preference to `Continue` in the start of your scripts, i.e.
 
 ```powershell
+$DebugPreference = 'Continue'
 $VerbosePreference = 'Continue'
 ```
 If you want to verify the credentials of the account running your scripts, you can use lines like below for outputting that information -
@@ -32,28 +33,40 @@ Write-Debug ( [Environment]::UserDomainName )
 Write-Debug ( [Environment]::MachineName )
 Write-Debug ( [Security.Principal.WindowsIdentity]::GetCurrent().Name )
 ```
+
+> *NOTE* - as of version 6.1.0604.2026, `Write-Error` and other non-terminating errors are only written to the trace log and do not stop the run. Use `throw` if an error should stop the run.
+
 ***
 
-## Missing PowerShell v3
-A few reports have mentioned that no specific error is reported, if your server does not have PowerShell 3.0 or later installed. The requirement for PowerShell version 3 is mentioned in the requirements section, however, it is repeated here as this is a common mistake. You can find [PowerShell 3 downloads here](https://www.microsoft.com/en-us/download/details.aspx?id=34595).
+## Missing Windows PowerShell 5.1
+Version 6.x of the MA requires Windows PowerShell 5.1 (`powershell.exe`) on the server, also when PowerShell 7 is selected (see [Installing](Installing#system-requirements)). If you use PowerShell 7, see [PowerShell 7 Support](PS7--Support#troubleshooting-powershell-7).
 
 ***
 
 ## Problem: stopped-extension-dll-instantiation
-As of build 5.5.3508, you need to create an eventlog source called "PowerShell Management Agent". The PSMA will try to create this, but if enough permissions are not available, you will get this error. This is easiest done by using the PowerShell command below -
+If event logging is enabled (the registry key `HKLM\SOFTWARE\Granfeldt\FIM\ManagementAgents\PowerShell` exists - see [Logging](Logging)), the MA needs an event log source called "PowerShell Management Agent". The PSMA will try to create this, but if enough permissions are not available, you may get this error. Create the source by using the PowerShell command below in an elevated prompt -
 
 ```powershell
 New-EventLog -Source "PowerShell Management Agent" -LogName Application
 ```
 You can send PSMA script output as Events to the Windows Event Log. See [this example](https://blog.darrenjrobinson.com/sending-granfeldt-powershell-management-agent-events-to-the-windows-application-event-log/) for more information. 
 
+***
+
 ## Problem: Wrong or missing PowerShell Execution Policy
-Make sure that the FIM Synchronization Service service account is able to execute script on the FIM server. A hint for doing this is trying to start a PowerShell prompt using RunAs as the service account and make sure that the PowerShell scripts can be executed as that user / in that security context. Also, verify that the PowerShell Script Execution Policy has been configured correctly (see more about using the [Set-ExecutionPolicy Cmdlet here](http://technet.microsoft.com/en-us/library/ee176961.aspx))
+Make sure that the FIM/MIM Synchronization Service service account (or the impersonation account, if configured) is able to execute scripts on the server. A hint for doing this is trying to start a PowerShell prompt using RunAs as the service account and make sure that the PowerShell scripts can be executed as that user / in that security context. Also, verify that the PowerShell Script Execution Policy has been configured correctly (see more about using the [Set-ExecutionPolicy Cmdlet here](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/set-executionpolicy)).
+
+Please note that the execution policy only applies when Windows PowerShell 5.1 is used; PowerShell 7 (`pwsh.exe`) is started by the MA with `-ExecutionPolicy Bypass`. If you have selected PowerShell 7 and ticked 'Use Windows PowerShell 5.1 for Export', the execution policy applies to the export script only.
+
+***
+
+## Problem: Process fails to start with impersonation (exit code C0000142)
+If impersonation is configured and the trace log shows that the PowerShell process exited with exit code `C0000142`, the impersonation account could not initialize the process. Verify the impersonation domain, username and password, make sure you are running the latest version of the MA, and see [PowerShell 7 on Windows Server](PS7--on-Windows-Server#impersonation).
 
 ***
 
 ## Problem: Unblocking the DLL
-Since the Management Agent is a DLL download from the internet, it may become blocked (Blocked File Protection Control). You can read more about this and how to [unblock it here](http://blog.goverco.com/2011/08/annoying-little-feature-got-me.html).
+Since the Management Agent is a DLL downloaded from the internet, it may become blocked (Blocked File Protection Control). Unblock the downloaded zip file before extracting it (right-click > Properties > Unblock, or use `Unblock-File`). You can read more about this [here](http://blog.goverco.com/2011/08/annoying-little-feature-got-me.html).
 
 ***
 
@@ -62,11 +75,16 @@ If the Management Agent is unable to properly interpret the schema file, it disp
 
 _Unable to retrieve schema. Error: An anchor attribute defined by the extension must not be of type Reference or Boolean. A multivalued attribute defined by the extension must not be of type Boolean._
 
-This might be a bit confusing. However, often times this is because no anchor is defined. Please see schema section for more information on how to schema script with proper object types.
+This might be a bit confusing. However, often times this is because no anchor is defined. Please see the [schema](Schema) section for more information on how to write a schema script with proper object types.
 
-This error may also occur if the service account can't execute the schema script (see Execution Policy problem)
+This error may also occur if the service account can't execute the schema script (see Execution Policy problem).
 
-This error may also occur if the path to the schema script contains spaces. The current version does not support spaces in path names. Use short pathname or place scripts in folder path without spaces.
+This error may also occur if the path to the schema script contains spaces. It is recommended to place scripts in a folder path without spaces.
+
+***
+
+## Problem: Objects are missing after import
+Only objects of type `Hashtable` are imported. If your import script returns `[ordered]@{}` or `[PSCustomObject]` objects, they are skipped (look for `invalid-object-in-pipeline` in the trace log). Also, attributes that are not defined in the schema for the object type are skipped. See [Import](Import).
 
 ***
 
