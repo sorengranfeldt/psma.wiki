@@ -67,5 +67,12 @@ Other possible causes:
 ## Problem: Objects are missing after import
 Only hashtables are imported. If your import script returns `[ordered]@{}` or `[PSCustomObject]` objects, they are skipped (look for `invalid-object-in-pipeline` in the trace log). Attributes that are not defined in the schema for the object type are skipped too. See [Import](Import).
 
+## Problem: Non-ASCII characters change with PowerShell 7
+With PowerShell 7 selected, `Skærbæk` arrives in the connector space as `Sk‘rb‘k`, `Brønderslev` as `Br›nderslev` (or `Bronderslev`), and `Århus` gets an invisible control character instead of the Å – although the value is right inside the script, for example when you write it to a file. Exports are affected the other way: `æ` arrives in the export script as `µ`.
+
+The cause is the first PowerShell 7 engine in versions 6.0.1004–6.0.1030. It read the output of `pwsh.exe` as text in the server's ANSI code page (1252), while `pwsh.exe` wrote it in the console code page (OEM 850 or 437). Every character outside ASCII is affected.
+
+Upgrade to the latest version. Since 6.0.1050 the scripts run in an out-of-process runspace, and text passes unchanged in both directions with PowerShell 7 and Windows PowerShell 5.1. You do not need to change your scripts. See the [release notes](Release-notes) for the other changes since 6.0.1030, and [issue #49](https://github.com/sorengranfeldt/psma/issues/49) for the details.
+
 ## Problem: Attribute names with different casing
 Attribute names are case-sensitive in the FIM/MIM synchronization engine, so `samaccountname` is not the same as `sAMAccountName`. Always use the same casing in your scripts as in the schema script.

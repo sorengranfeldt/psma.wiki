@@ -15,9 +15,11 @@ Stability release for connectors running under ECMA2Host.
 
 ## 6.0.1050.2025
 * Simplified PowerShell engine; all scripts run in a separate PowerShell process (Windows PowerShell 5.1 or PowerShell 7).
+* Fixed: characters outside ASCII (such as æ, ø, å, ä, ö, ü) were garbled between the MA and PowerShell 7 in the 6.0.1004–6.0.1030 builds (see [Troubleshooting](Troubleshooting#problem-non-ascii-characters-change-with-powershell-7) and [issue #49](https://github.com/sorengranfeldt/psma/issues/49)).
 * Impersonation supported for both Windows PowerShell 5.1 and PowerShell 7.
 * **Breaking change**: the object passed to the [password management script](PasswordManagement#the-object-in-the-pipeline) is now a simple PSCustomObject instead of a CSEntry object. Scripts using `$_["attribute"].Value` must be changed to `$_.attribute`.
 
 ## 6.0.1030.2025 and earlier 6.0 builds
 * Introduced support for PowerShell 7 (see [PowerShell 7 Support](PS7--Support)).
+* Known issue: with PowerShell 7, characters outside ASCII are garbled on import and export – fixed in 6.0.1050.
 * Bug fixes (see the [release section](https://github.com/sorengranfeldt/psma/releases)).
