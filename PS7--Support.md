@@ -39,13 +39,17 @@ The two engines are started differently:
 - `pwsh.exe` (PowerShell 7) is started with `-ExecutionPolicy Bypass`.
 - `powershell.exe` (Windows PowerShell 5.1) is started without this argument, so the execution policy configured on the server applies.
 
-An execution policy that is set through Group Policy always takes precedence, also over `-ExecutionPolicy Bypass`. Note also that Windows PowerShell 5.1 and PowerShell 7 store their execution policy separately, so setting it in one does not change the other. See [Troubleshooting](Troubleshooting#problem-wrong-or-missing-powershell-execution-policy).
+An execution policy that is set through Group Policy always takes precedence, also over `-ExecutionPolicy Bypass`. Note also that Windows PowerShell 5.1 and PowerShell 7 store their execution policy separately, so setting it in one does not change the other. See [Troubleshooting](Troubleshooting#problem-wrong-or-missing-powershell-execution-policy) for symptoms and solutions.
+
+This difference is a known issue ([#42](https://github.com/sorengranfeldt/psma/issues/42)) and is planned to be made consistent in a later release ([milestone 6.2](https://github.com/sorengranfeldt/psma/milestone/2)).
 
 ## Use Windows PowerShell 5.1 for Export
 The **PowerShell Version** setting applies to schema, import, export and password operations alike. The Global Parameter **Use Windows PowerShell 5.1 for Export** (off by default) lets you override it for export only:
 
 - When ticked, export operations always run in `powershell.exe` (Windows PowerShell 5.1), even if the connector is set to PowerShell 7.
 - Schema, import and password operations still use the connector's PowerShell Version.
+
+> *NOTE* - When ticked, the export script is subject to the server's execution policy, because Windows PowerShell 5.1 is started without `-ExecutionPolicy Bypass` (see [Execution policy](#execution-policy)). Check the execution policy before you tick it, or an export that worked on PowerShell 7 can fail with "cannot be loaded".
 
 This is useful when the import script needs PowerShell 7 but the export script does not. Under the ECMA Connector Host (ECMA2Host) used by the Microsoft Entra provisioning agent, a new PowerShell process is started for every export, and `powershell.exe` starts considerably faster than `pwsh.exe`. Running export on Windows PowerShell 5.1 can therefore save several seconds per exported object, most noticeably when the export itself is a single, fast API call. Under the FIM/MIM Synchronization Service the gain is small, because the process is started once per run step.
 

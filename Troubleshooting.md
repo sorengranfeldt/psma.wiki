@@ -47,6 +47,31 @@ The MA starts PowerShell 7 (`pwsh.exe`) with `-ExecutionPolicy Bypass`, so norma
 * An execution policy set through Group Policy always takes precedence, also over `-ExecutionPolicy Bypass`, so it applies to PowerShell 7 as well.
 * Windows PowerShell 5.1 and PowerShell 7 store their execution policy separately. Setting it with `Set-ExecutionPolicy` in one does not change the other.
 
+> *Known issue* - The different handling of the two engines is tracked in [issue #42](https://github.com/sorengranfeldt/psma/issues/42) and is planned to be made consistent in a later release ([milestone 6.2](https://github.com/sorengranfeldt/psma/milestone/2)). Until then, a script that runs fine on PowerShell 7 can be blocked when the same script runs on Windows PowerShell 5.1, e.g. after you switch the connector to Windows PowerShell 5.1 or tick 'Use Windows PowerShell 5.1 for Export'. The behaviour of either engine may change when the issue is fixed; see the release notes when you upgrade.
+
+### Symptoms
+The run step fails, and the trace log shows an error like one of these from Windows PowerShell 5.1:
+* `File C:\PSMA\Export.ps1 cannot be loaded because running scripts is disabled on this system.` The execution policy is `Restricted`.
+* `File C:\PSMA\Export.ps1 cannot be loaded. The file C:\PSMA\Export.ps1 is not digitally signed. You cannot run this script on the current system.` The execution policy is `AllSigned`, or it is `RemoteSigned` and the file is marked as downloaded from the internet (typical for sample scripts from a downloaded zip file).
+
+### Find the cause
+Start Windows PowerShell 5.1 (`powershell.exe`, not `pwsh.exe`) as the account that runs the scripts, i.e. the Synchronization Service account (or the ECMA2Host service account), or the impersonation account if configured, and run:
+
+```powershell
+Get-ExecutionPolicy -List
+Get-Item C:\PSMA\Export.ps1 -Stream Zone.Identifier -ErrorAction SilentlyContinue
+```
+
+The effective policy is the first scope in the list that is not `Undefined`. `MachinePolicy` and `UserPolicy` come from Group Policy. If the second command returns a stream, the file is marked as downloaded.
+
+### Solutions
+Choose the one that matches your security requirements:
+* **The file is marked as downloaded:** unblock the scripts (and any modules they load), e.g. `Get-ChildItem C:\PSMA -Recurse | Unblock-File`.
+* **The policy is `Restricted` or `Undefined`:** in an elevated Windows PowerShell 5.1 prompt, run `Set-ExecutionPolicy RemoteSigned -Scope LocalMachine`. `RemoteSigned` is the default on Windows Server.
+* **The policy is `AllSigned` (or required by Group Policy):** sign the scripts with a code-signing certificate that the server trusts, or ask the Group Policy owner for an exception.
+
+Remember to make the same check for PowerShell 7 if the policy comes from Group Policy.
+
 ## Problem: Process fails to start with impersonation (exit code C0000142)
 If impersonation is configured and the trace log shows that the PowerShell process exited with exit code `C0000142`, the impersonation account could not initialize the process. Check the impersonation domain, username and password, and make sure you run the latest version of the MA. See [Configuring](Configuring#security-context-and-credentials) for how the MA starts the process with impersonation.
 
