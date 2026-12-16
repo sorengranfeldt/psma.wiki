@@ -54,7 +54,7 @@ The setting 'Export simple objects' on the Global Parameters page decides which 
 * Ticked (default): PSCustomObjects with the attribute values and some control values (see below). We recommend this.
 * Not ticked: CSEntryChange objects (legacy).
 
-> *NOTE* - because scripts run in a separate PowerShell process, a CSEntryChange object arrives as a _deserialized_ copy: it has properties but no methods, and nested values may be converted to strings. If you have scripts written for CSEntryChange objects in earlier versions, test them carefully, or change them to use simple objects.
+> *Known issue* - Since 6.x, scripts run in a separate PowerShell process, so a CSEntryChange object arrives as a _deserialized_ copy: it has properties but no methods, and nested values such as `AttributeChanges` and `ValueChanges` may be converted to strings. Export scripts written for CSEntryChange objects in 5.x or earlier may therefore fail, or export wrong or no values, without a clear error. This is tracked in [issue #40](https://github.com/sorengranfeldt/psma/issues/40) and planned for a later release ([milestone 6.2](https://github.com/sorengranfeldt/psma/milestone/2)). It has not yet been verified on a live server.
 
 On a simple object, each attribute with a value is a property (NoteProperty). Multi-valued attributes are arrays. An attribute without a value is not present on the object. In addition, the object has these control values:
 
@@ -67,6 +67,26 @@ On a simple object, each attribute with a value is a property (NoteProperty). Mu
 * `[ObjectModificationType]` - the type of change: `Add`, `Replace` or `Delete`
 * `[ChangedAttributeNames]` - the names of the attributes that have changed on the object
 * `[AttributeNames]` - the names of all attributes defined in the schema for the object type
+
+### If you use CSEntryChange objects today
+We recommend that you change the export script to use simple objects before you upgrade to 6.x. If you have to keep CSEntryChange objects for now:
+1. Test the export script on a test server with 6.x before you upgrade production.
+2. Write the values your script reads to the trace log, e.g. `Write-Debug ($_.AttributeChanges | Out-String)`, and check that they are the values you expect and not type names or empty strings.
+3. Check in the connected system that the exported values are correct.
+
+When you change the script to simple objects, these values replace the ones you read from the CSEntryChange:
+
+| CSEntryChange (legacy) | Simple object |
+|---|---|
+| `Identifier` | `[Identifier]` (string) or `[IdentifierAsGuid]` |
+| `ObjectModificationType` | `[ObjectModificationType]` |
+| `ObjectType` | `[ObjectType]` |
+| `DN` | `[DN]` (and `[RDN]`) |
+| `AnchorAttributes` | `[Anchor]` |
+| `ChangedAttributeNames` | `[ChangedAttributeNames]` |
+| `AttributeChanges[...].ValueChanges[...].Value` | the attribute as a property, e.g. `$_.mail` (an array for multi-valued attributes) |
+
+Note that a simple object holds the full object with all attribute values, not only the changes: an attribute that is missing should be cleared in the connected system (see above).
 
 ## Returning the export status
 Return a status for every exported object, so FIM/MIM knows whether the export succeeded. To do so, return a hashtable with these values to the pipeline:

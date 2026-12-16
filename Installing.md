@@ -10,6 +10,14 @@ The MA is distributed as a zip file attached to each [release](https://github.co
 * **Windows PowerShell 5.1** - required, also when the MA is set to use PowerShell 7.
 * **PowerShell 7** (optional) - a currently supported release, preferably the latest LTS release. PowerShell 7 itself runs on all the Windows Server versions above; it is the .NET Framework requirement that limits the Windows Server version. See [PowerShell 7 Support](PS7--Support).
 
+> *Known issue* - Many FIM/MIM Synchronization Service servers still run Windows Server 2019 or earlier, where version 6.x cannot be used. Building the MA for an older .NET Framework version (e.g. 4.8, which is available for Windows Server 2012 R2, 2016 and 2019) is tracked in [issue #41](https://github.com/sorengranfeldt/psma/issues/41) and planned for a later release ([milestone 6.2](https://github.com/sorengranfeldt/psma/milestone/2)).
+>
+> Until then, on Windows Server 2019 or earlier:
+> * Use version [5.6.0327.2024](https://github.com/sorengranfeldt/psma/releases/tag/5.6.0327.2024), the latest release built for .NET Framework 4.8. It does not include the changes in 6.x, such as PowerShell 7 support (see [Release notes](Release-notes)).
+> * Do not upgrade a server that runs 5.x to 6.x before the server runs Windows Server 2022 or later.
+>
+> To check which .NET Framework version a server has, run `(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full').Release`. 533320 or higher means 4.8.1; 528040 to 533319 means 4.8.
+
 ## Installing on a FIM/MIM Synchronization Service server
 1. Download the latest release zip to the Synchronization Service server, unblock it (right-click > Properties > Unblock, or `Unblock-File`) and extract it.
 2. Close the Synchronization Service Manager if it is open.
