@@ -1,5 +1,8 @@
 This page summarizes the changes in the 6.x releases. Full release notes and downloads are available in the [release section](https://github.com/sorengranfeldt/psma/releases).
 
+## Upcoming: 6.1.x
+The next maintenance release is in progress. Planned fixes and their status are tracked in the [6.1.x milestone](https://github.com/sorengranfeldt/psma/milestone/1). Changes are listed here when they are released.
+
 ## 6.1.1112.2026
 Stability release for connectors running under ECMA2Host.
 * Fixed connector-wide import/export failures ("Not enough memory resources are available to complete this operation") caused by ETW provider registrations leaking in the ECMA2Host process. Applies to all engine combinations.
